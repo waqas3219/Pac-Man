@@ -1,9 +1,10 @@
-from mazegenerator import MazeGenerator 
+from mazegenerator import MazeGenerator
+
 
 def main() -> None:
-    """ use maze and generate its data."""
+    """Generate and display a maze."""
     generator = MazeGenerator(
-        size=(15,15), 
+        size=(15, 15),
         perfect=False,
         seed=42
     )
@@ -16,5 +17,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-    
-    
