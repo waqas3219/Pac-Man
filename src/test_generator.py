@@ -3,10 +3,18 @@ from mazegenerator import MazeGenerator
 def main() -> None:
     """ use maze and generate its data."""
     generator = MazeGenerator(
-        size=(15,15), perfect=False,
-        seeds=42
+        size=(15,15), 
+        perfect=False,
+        seed=42
     )
-    
-    seeds=42
 
-    s
+    grid = generator.maze
+
+    for row in grid:
+        print(row)
+
+
+if __name__ == "__main__":
+    main()
+    
+    
