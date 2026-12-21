@@ -16,9 +16,12 @@ def main() -> None:
     print("Seed:", config.data["seed"])
     print("Level maximum time:", config.data["level_max_time"])
     print("Number of levels:", len(config.data["levels"]))
-    print("First level:", config.data["levels"][0])
-    print("First level width:", config.data["levels"][0]["width"])
-    print("First level height:", config.data["levels"][0]["height"])
+    #print("First level:", config.data["levels"][0])
+    #print("First level width:", config.data["levels"][0]["width"])
+    #print("First level height:", config.data["levels"][0]["height"])
+    for level in config.data["levels"]:
+        print("Width", level["width"])
+        print("Height", level["height"])
 
 if __name__ == "__main__":
     main()
