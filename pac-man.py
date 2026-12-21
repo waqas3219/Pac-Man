@@ -19,9 +19,9 @@ def main() -> None:
     #print("First level:", config.data["levels"][0])
     #print("First level width:", config.data["levels"][0]["width"])
     #print("First level height:", config.data["levels"][0]["height"])
-    for level in config.data["levels"]:
-        print("Width", level["width"])
-        print("Height", level["height"])
+    for number, level in enumerate(config.data["levels"], start=1):
+        print(number, level)
+  
 
 if __name__ == "__main__":
     main()
