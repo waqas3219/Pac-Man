@@ -2,7 +2,7 @@ import json
 from typing import Any
 
 
-class config:
+class Config:
     """We will load and manage the configuration"""
 
     def __init__(self, filename: str) -> None:
