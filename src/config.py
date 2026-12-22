@@ -14,20 +14,26 @@ class Config:
         """ now read the config from JSON file"""
         try:
             with open(self.filename, "r", encoding="utf-8") as file:
-                data: dict[str, Any] = json.load(file)
+                content = ""
+                for line in file:
+                    if line.strip().startswith('#'):
+                        continue
+                    content += line
 
+            data: dict[str, Any] = json.loads(content)
+            
             return data
         
         except FileNotFoundError:
             print(f"Error: File '{self.filename}' not found.")
-            return {}
-
+            
         except PermissionError:
             print(f"Error: Permission denied while reading the file {self.filename}.")
-
+            
         except json.JSONDecodeError:
             print(f"Error: Invalid JSON format {self.filename}.")
-
+            
+        return {}
 
 
 
