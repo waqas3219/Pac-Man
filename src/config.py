@@ -5,6 +5,22 @@ from typing import Any
 class Config:
     """We will load and manage the configuration"""
 
+    DEFAULT: dict[str, Any] = {
+        "highscore_filename": "highscore.json",
+        "lives": 3,
+        "pacgum": 42,
+        "points_per_pacgum": 10,
+        "points_per_super_pacgum": 50,
+        "points_per_ghost": 200,
+        "seeds": 42,
+        "level_max_time": 90,
+        "levels": [
+            {width": 15, "height": 15},
+            {"width": 20, "height": 20},
+            
+        ]
+    }
+
     def __init__(self, filename: str) -> None:
         """Load the configuration from a JSON file."""
         self.filename = filename
@@ -21,7 +37,7 @@ class Config:
                     content += line
 
             data: dict[str, Any] = json.loads(content)
-            
+
             return data
         
         except FileNotFoundError:
