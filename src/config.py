@@ -12,6 +12,22 @@ class Config:
 
     def load_config(self) -> dict[str, Any]:
         """ now read the config from JSON file"""
-        with open(self.filename, "r", encoding="utf-8") as file:
-            data: dict[str, Any] = json.load(file)
-        return data
+        try:
+            with open(self.filename, "r", encoding="utf-8") as file:
+                data: dict[str, Any] = json.load(file)
+
+            return data
+        
+        except FileNotFoundError:
+            print(f"Error: File '{self.filename}' not found.")
+            return {}
+
+        except PermissionError:
+            print(f"Error: Permission denied while reading the file {self.filename}.")
+
+        except json.JSONDecodeError:
+            print(f"Error: Invalid JSON format {self.filename}.")
+
+
+
+
