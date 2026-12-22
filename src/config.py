@@ -1,11 +1,12 @@
 import json
+import re
 from typing import Any
 
 
 class Config:
     """We will load and manage the configuration"""
 
-    DEFAULT: dict[str, Any] = {
+    DEFAULTS: dict[str, Any] = {
         "highscore_filename": "highscore.json",
         "lives": 3,
         "pacgum": 42,
@@ -15,16 +16,29 @@ class Config:
         "seeds": 42,
         "level_max_time": 90,
         "levels": [
-            {width": 15, "height": 15},
+            {"width": 15, "height": 15},
             {"width": 20, "height": 20},
             
         ]
     }
 
+    def apply_defaults(self, data: dict[str, Any]) -> dict[str, Any]:
+        """applying default value for missing configuration"""
+        result: dict[str, Any] = {}
+
+        for key, default_value in self.DEFAULTS.items():
+            if key not in data:
+                print(f"Warning: Missing '{key}', using {default_value}")
+                result[key] = default_value
+            else:
+                result[key] = data[key]
+        return result
+
     def __init__(self, filename: str) -> None:
-        """Load the configuration from a JSON file."""
+        """initialize and process the configuration."""
         self.filename = filename
-        self.data = self.load_config()
+        raw_data = self.load_config()
+        self.data = self.apply_defaults(raw_data)
 
     def load_config(self) -> dict[str, Any]:
         """ now read the config from JSON file"""
