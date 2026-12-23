@@ -1,4 +1,4 @@
-from fileinput import filename
+from copy import deepcopy
 import json
 import re
 from typing import Any
@@ -14,7 +14,7 @@ class Config:
         "points_per_pacgum": 10,
         "points_per_super_pacgum": 50,
         "points_per_ghost": 200,
-        "seeds": 42,
+        "seed": 42,
         "level_max_time": 90,
         "levels": [
             {"width": 15, "height": 15},
@@ -24,15 +24,68 @@ class Config:
     }
 
     INTEGER_MINIMUMS: dict[str, int] = {
-    "lives": 1,
-    "pacgum": 1,
-    "points_per_pacgum": 0,
-    "points_per_super_pacgum": 0,
-    "points_per_ghost": 0,
-    "seed": 1,
-    "level_max_time": 1
-}
+        "lives": 1,
+        "pacgum": 1,
+        "points_per_pacgum": 0,
+        "points_per_super_pacgum": 0,
+        "points_per_ghost": 0,
+        "seed": 1,
+        "level_max_time": 1
+    }
 
+    def validate_string(
+        self, 
+        key: str, 
+        value: Any, 
+        default: str
+        ) -> str:
+        """Validate nonempty string configuration values."""
+        if not isinstance(value, str) or not value.strip():
+            print(f"Warning: Invalid value for '{key}', using {default}")
+            return default
+        return value.strip()
+
+    def validate_levels(
+        self,
+        levels: Any
+    ) -> list[dict[str, int]]:
+        """Validate level configurations."""
+
+        if not isinstance(levels, list) or not levels:
+            print("Warning: Invalid levels, using defaults.")
+            return [level.copy() for level in self.DEFAULTS["levels"]]
+
+        validated_levels: list[dict[str, int]] = []
+
+        for number, level in enumerate(levels, start=1):
+            if not isinstance(level, dict):
+                print(f"Warning: Invalid level {number}, skipping.")
+                continue
+            width = self.validate_integer(
+                f"Level {number} width", 
+                level.get("width"), 
+                15,
+                15                 
+            )
+
+            height = self.validate_integer(
+                f"Level {number} height", 
+                level.get("height"), 
+                15,
+                15
+            )
+
+            validated_levels.append({
+                "width": width,
+                "height": height
+            })
+
+        if not validated_levels:
+            print("Warning: No valid levels found, using defaults.")
+            return [level.copy() for level in self.DEFAULTS["levels"]]
+
+        return validated_levels
+    
     def __init__(self, filename: str) -> None:
         """initialize and process the configuration."""
         self.filename = filename
@@ -46,15 +99,24 @@ class Config:
         for key, default_value in self.DEFAULTS.items():
             if key not in data:
                 print(f"Warning: Missing '{key}', using {default_value}")
-                result[key] = default_value
+                result[key] = deepcopy(default_value)
 
             elif key in self.INTEGER_MINIMUMS:
                 minimum = self.INTEGER_MINIMUMS[key]
                 result[key] = self.validate_integer(
                     key, data[key], default_value, minimum
-                )
+                ) 
+
+            elif key == "highscore_filename":
+                # Call your validate_string() method here
+                result[key] = self.validate_string(key, data[key], default_value)
+
+            elif key == "levels":
+                result[key] = self.validate_levels(data[key])
+
             else:
                 result[key] = data[key]
+
         return result
 
     def load_config(self) -> dict[str, Any]:
