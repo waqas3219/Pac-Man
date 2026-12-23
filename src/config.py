@@ -1,3 +1,4 @@
+from fileinput import filename
 import json
 import re
 from typing import Any
@@ -22,6 +23,22 @@ class Config:
         ]
     }
 
+    INTEGER_MINIMUMS: dict[str, int] = {
+    "lives": 1,
+    "pacgum": 1,
+    "points_per_pacgum": 0,
+    "points_per_super_pacgum": 0,
+    "points_per_ghost": 0,
+    "seed": 1,
+    "level_max_time": 1
+}
+
+    def __init__(self, filename: str) -> None:
+        """initialize and process the configuration."""
+        self.filename = filename
+        raw_data = self.load_config()
+        self.data = self.apply_defaults(raw_data)
+
     def apply_defaults(self, data: dict[str, Any]) -> dict[str, Any]:
         """applying default value for missing configuration"""
         result: dict[str, Any] = {}
@@ -30,15 +47,15 @@ class Config:
             if key not in data:
                 print(f"Warning: Missing '{key}', using {default_value}")
                 result[key] = default_value
+
+            elif key in self.INTEGER_MINIMUMS:
+                minimum = self.INTEGER_MINIMUMS[key]
+                result[key] = self.validate_integer(
+                    key, data[key], default_value, minimum
+                )
             else:
                 result[key] = data[key]
         return result
-
-    def __init__(self, filename: str) -> None:
-        """initialize and process the configuration."""
-        self.filename = filename
-        raw_data = self.load_config()
-        self.data = self.apply_defaults(raw_data)
 
     def load_config(self) -> dict[str, Any]:
         """ now read the config from JSON file"""
