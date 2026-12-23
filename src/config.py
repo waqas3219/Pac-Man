@@ -65,5 +65,24 @@ class Config:
             
         return {}
 
+    def validate_integer(
+        self, 
+        key: str, 
+        value: Any, 
+        default: int, 
+        minimum: int
+        ) -> int:
+        """Validate that the value is an integer."""
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or value < minimum
+        ):
+            print(f"Warning: Invalid value for '{key}', using {default}")
+            return default
+
+        return value
+
+
 
 

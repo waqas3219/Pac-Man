@@ -5,14 +5,9 @@ WEST = 8
 
 def has_wall(cell: int, direction: int) -> bool:
     """Check if a cell has a wall in the given direction."""
-    if cell & NORTH:
+    if cell & direction:
         return True
-    if cell & EAST:
-        return False
-    if cell & SOUTH:
-        return False
-    if cell & WEST:
-        return True
+    return False
 
 print(has_wall(9, NORTH))
 print(has_wall(9, EAST))
