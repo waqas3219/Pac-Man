@@ -2,18 +2,20 @@ import sys
 
 from src.config import Config
 
+
 def main() -> None:
-    """application starting"""
+    """Start the application and load its configuration."""
     if len(sys.argv) != 2:
         print("Usage: python3 pac-man.py config.json")
         return
 
     filename = sys.argv[1]
-    
-    config = Config(filename)
 
-    if not config.data:
+    if not filename.lower().endswith(".json"):
+        print("Error: Configuration file must have a .json extension file.")
         return
+
+    config = Config(filename)
 
     print("Lives:", config.data["lives"])
     print("Seed:", config.data["seed"])
@@ -24,7 +26,7 @@ def main() -> None:
         print(f"\nLevel {number}")
         print(f"Width: {level['width']}")
         print(f"Height: {level['height']}")
-       
+
 
 if __name__ == "__main__":
     main()
