@@ -1,6 +1,12 @@
 from mazegenerator import MazeGenerator
 
 
+NORTH = 1 
+EAST = 2
+SOUTH = 4
+WEST = 8
+
+
 
 class Maze:
     """Manage maze generation and wall information."""
@@ -16,6 +22,29 @@ class Maze:
         self.height = height
         self.seed = seed
         self.grid: list[list[int]] = []
+
+    def has_wall(
+        self,
+        x: int,
+        y: int,
+        direction: int
+    ) -> bool:
+        """Check if a cell has a wall in the given direction."""
+        if not self.is_valid_cell(x, y):
+            return True
+
+        if direction not in (NORTH, EAST, SOUTH, WEST):
+            raise ValueError("Invalid direction. Must be NORTH, EAST, SOUTH, or WEST.")
+
+        cell = self.grid[y][x]
+        return bool(cell & direction)
+
+    def is_valid_cell(self, x: int, y: int) -> bool:
+        """Check if the given coordinates are within the maze bounds."""
+        return (
+            0 <= x < len(self.grid) 
+            and 0 <= y < len(self.grid[y])
+        )
 
     def generate(self) -> bool:
         """Generate the maze using the external package."""
