@@ -1,11 +1,16 @@
 import pygame
 
-from src import renderer
+from src.maze import Maze
 from src.renderer import Renderer
 
 
 def main() -> None:
-    """Test the Renderer class."""
+    """Display a generated maze."""
+    maze = Maze(15, 15, 42)
+
+    if not maze.generate():
+        return
+
     renderer = Renderer(900, 700)
 
     running = True
@@ -20,15 +25,7 @@ def main() -> None:
                     running = False
 
         renderer.clear()
-        renderer.clear()
-        white = (255, 255, 255)
-
-        renderer.draw_line(100, 100, 400, 100, white)
-        renderer.draw_line(400, 100, 400, 400, white)
-        renderer.draw_line(400, 400, 100, 400, white)
-        renderer.draw_line(100, 400, 100, 100, white)
-
-        renderer.update()
+        renderer.draw_maze(maze)
         renderer.update()
 
     renderer.close()

@@ -12,6 +12,9 @@ class Renderer:
         self.height = height
         self.cell_size = 30
         self.wall_color = (50, 150, 255)
+        self.margin = 20
+        self.offset_x = 0
+        self.offset_y = 0
 
         pygame.display.init()
 
@@ -61,30 +64,54 @@ class Renderer:
             for y in range(min(y1, y2), max(y1, y2) + 1):
                 self.draw_pixel(x1, y, color)
 
-        def draw_cell(self, maze: Maze, x: int, y: int) -> None:
-            """Draw the walls of a single maze cell."""
-            px = x * self.cell_size
-            py = y * self.cell_size
-            size = self.cell_size
+    def draw_cell(self, maze: Maze, x: int, y: int) -> None:
+        """Draw the walls of a single maze cell."""
+        px = x * self.cell_size
+        py = y * self.cell_size
+        size = self.cell_size
 
-            if maze.has_wall(x, y, NORTH):
-                self.draw_line(
-                    px, py, px + size, py, self.wall_color
-                )
+        if maze.has_wall(x, y, NORTH):
+            self.draw_line(
+                px, py, px + size, py, self.wall_color
+            )
 
-            if maze.has_wall(x, y, EAST):
-                self.draw_line(
-                    px + size, py, px + size, py + size,
-                    self.wall_color
-                )
+        if maze.has_wall(x, y, EAST):
+            self.draw_line(
+                px + size, py, px + size, py + size,
+                self.wall_color
+            )
 
-            if maze.has_wall(x, y, SOUTH):
-                self.draw_line(
-                    px, py + size, px + size, py + size,
-                    self.wall_color
-                )
+        if maze.has_wall(x, y, SOUTH):
+            self.draw_line(
+                px, py + size, px + size, py + size,
+                self.wall_color
+            )
 
-            if maze.has_wall(x, y, WEST):
-                self.draw_line(
-                    px, py, px, py + size, self.wall_color
-                )
+        if maze.has_wall(x, y, WEST):
+            self.draw_line(
+                px, py, px, py + size, self.wall_color
+            )
+
+    def draw_maze(self, maze: Maze) -> None:
+        """Draw every cell in the maze."""
+
+        for y in range(maze.height):
+            for x in range(maze.width):
+                self.draw_cell(maze, x, y)
+
+    def calculate_layout(self, maze: Maze) -> None:
+        """Calculate cell size and center the maze."""
+
+        available_width = self.width - (2 * self.margin)
+        available_height = self.height - (2 * self.margin)
+
+        cell_width = available_width // maze.width
+        cell_height = available_height // maze.height
+
+        self.cell_size = min(cell_width, cell_height)
+
+        maze_width = maze.width * self.cell_size
+        maze_height = maze.height * self.cell_size
+
+        self.offset_x = self.margin + (available_width - maze_width) // 2
+        self.offset_y = self.margin + (available_height - maze_height) // 2
