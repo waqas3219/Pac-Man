@@ -69,9 +69,8 @@ class Maze:
         new_x = x + dx
         new_y = y + dy
 
-        return self.is_valid_cell(new_x, new_y):
-            
-        return True
+        return self.is_valid_cell(new_x, new_y)            
+       
 
     def generate(self) -> bool:
         """Generate the maze using the external package."""
@@ -94,3 +93,19 @@ class Maze:
         except Exception as error:
             print(f"Error: Maze generation failed: {error}")
             return False
+
+    def get_neighbors(
+        self,
+        x: int,
+        y: int
+    ) -> list[tuple[int, int]]:
+        """Get valid neighboring cells that can be moved to."""
+        neighbors: list[tuple[int, int]] = []
+
+        for direction, (dx, dy) in DIRECTIONS.items():
+            if self.can_move(x, y, direction):
+                new_x = x + dx
+                new_y = y + dy
+                neighbors.append((new_x, new_y))
+
+        return neighbors
