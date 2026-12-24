@@ -1,6 +1,7 @@
 from mazegenerator import MazeGenerator
 
 
+
 class Maze:
     """Manage maze generation and wall information."""
 

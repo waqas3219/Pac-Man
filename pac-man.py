@@ -1,4 +1,5 @@
 import sys
+from src.maze import Maze
 
 from src.config import Config
 
@@ -16,6 +17,17 @@ def main() -> None:
         return
 
     config = Config(filename)
+    level = config.data["levels"][0]
+
+    maze = Maze(
+        level["width"], 
+        level["height"], 
+        config.data["seed"]
+    )
+    maze.generate()
+
+    for row in maze.grid:
+        print(row)
 
     print("Lives:", config.data["lives"])
     print("Seed:", config.data["seed"])
