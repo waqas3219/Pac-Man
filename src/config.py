@@ -1,6 +1,5 @@
 from copy import deepcopy
 import json
-import re
 from typing import Any
 
 
@@ -19,7 +18,6 @@ class Config:
         "levels": [
             {"width": 15, "height": 15},
             {"width": 20, "height": 20},
-            
         ]
     }
 
@@ -34,11 +32,11 @@ class Config:
     }
 
     def validate_string(
-        self, 
-        key: str, 
-        value: Any, 
+        self,
+        key: str,
+        value: Any,
         default: str
-        ) -> str:
+    ) -> str:
         """Validate nonempty string configuration values."""
         if not isinstance(value, str) or not value.strip():
             print(f"Warning: Invalid value for '{key}', using {default}")
@@ -62,15 +60,15 @@ class Config:
                 print(f"Warning: Invalid level {number}, skipping.")
                 continue
             width = self.validate_integer(
-                f"Level {number} width", 
-                level.get("width"), 
+                f"Level {number} width",
+                level.get("width"),
                 15,
-                15                 
+                15
             )
 
             height = self.validate_integer(
-                f"Level {number} height", 
-                level.get("height"), 
+                f"Level {number} height",
+                level.get("height"),
                 15,
                 15
             )
@@ -85,7 +83,7 @@ class Config:
             return [level.copy() for level in self.DEFAULTS["levels"]]
 
         return validated_levels
-    
+
     def __init__(self, filename: str) -> None:
         """initialize and process the configuration."""
         self.filename = filename
@@ -105,11 +103,13 @@ class Config:
                 minimum = self.INTEGER_MINIMUMS[key]
                 result[key] = self.validate_integer(
                     key, data[key], default_value, minimum
-                ) 
+                )
 
             elif key == "highscore_filename":
                 # Call your validate_string() method here
-                result[key] = self.validate_string(key, data[key], default_value)
+                result[key] = self.validate_string(
+                    key, data[key], default_value
+                )
 
             elif key == "levels":
                 result[key] = self.validate_levels(data[key])
@@ -120,37 +120,48 @@ class Config:
         return result
 
     def load_config(self) -> dict[str, Any]:
-        """ now read the config from JSON file"""
+        """Read and validate the JSON configuration file."""
         try:
             with open(self.filename, "r", encoding="utf-8") as file:
                 content = ""
+
                 for line in file:
-                    if line.strip().startswith('#'):
+                    if line.strip().startswith("#"):
                         continue
                     content += line
 
-            data: dict[str, Any] = json.loads(content)
+            data: Any = json.loads(content)
+
+            if not isinstance(data, dict):
+                print("Warning: Configuration must be a JSON object.")
+                return {}
 
             return data
-        
+
         except FileNotFoundError:
             print(f"Error: File '{self.filename}' not found.")
-            
+
         except PermissionError:
-            print(f"Error: Permission denied while reading the file {self.filename}.")
-            
+            print(f"Error: Permission denied for '{self.filename}'.")
+
         except json.JSONDecodeError:
-            print(f"Error: Invalid JSON format {self.filename}.")
-            
+            print(f"Error: Invalid JSON format in '{self.filename}'.")
+
+        except UnicodeDecodeError:
+            print("Error: Configuration file must use UTF-8 encoding.")
+
+        except OSError as error:
+            print(f"Error: Cannot read configuration file: {error}")
+
         return {}
 
     def validate_integer(
-        self, 
-        key: str, 
-        value: Any, 
-        default: int, 
+        self,
+        key: str,
+        value: Any,
+        default: int,
         minimum: int
-        ) -> int:
+    ) -> int:
         """Validate that the value is an integer."""
         if (
             isinstance(value, bool)
@@ -161,7 +172,3 @@ class Config:
             return default
 
         return value
-
-
-
-
