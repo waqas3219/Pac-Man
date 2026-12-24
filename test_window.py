@@ -1,12 +1,11 @@
 import pygame
 
+from src.renderer import Renderer
+
 
 def main() -> None:
-    """Create the application window."""
-    pygame.display.init()
-
-    screen = pygame.display.set_mode((900, 700))
-    pygame.display.set_caption("Maze Game")
+    """Test the Renderer class."""
+    renderer = Renderer(900, 700)
 
     running = True
 
@@ -19,10 +18,10 @@ def main() -> None:
                 if event.key == pygame.K_ESCAPE:
                     running = False
 
-        screen.fill((0, 0, 50))
-        pygame.display.flip()
+        renderer.clear()
+        renderer.update()
 
-    pygame.display.quit()
+    renderer.close()
 
 
 if __name__ == "__main__":
