@@ -5,7 +5,7 @@ def main() -> None:
     """Create the application window."""
     pygame.display.init()
 
-    screen = pygame.display.set_mode((800, 600))
+    screen = pygame.display.set_mode((900, 700))
     pygame.display.set_caption("Maze Game")
 
     running = True
@@ -15,7 +15,11 @@ def main() -> None:
             if event.type == pygame.QUIT:
                 running = False
 
-        screen.fill((0, 0, 0))
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+
+        screen.fill((0, 0, 50))
         pygame.display.flip()
 
     pygame.display.quit()
