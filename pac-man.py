@@ -2,6 +2,7 @@ import sys
 
 from src.config import Config
 from src.maze import Maze
+from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 
 
 def main() -> None:

@@ -1,11 +1,17 @@
 from mazegenerator import MazeGenerator
 
-
 NORTH = 1 
 EAST = 2
 SOUTH = 4
 WEST = 8
 
+
+DIRECTIONS: dict[int, tuple[int, int]] = {
+    NORTH: (0, -1),
+    EAST: (0, -1),
+    SOUTH: (0, 1),
+    WEST: (-1, 0)
+}
 
 
 class Maze:
@@ -42,9 +48,30 @@ class Maze:
     def is_valid_cell(self, x: int, y: int) -> bool:
         """Check if the given coordinates are within the maze bounds."""
         return (
-            0 <= x < len(self.grid) 
-            and 0 <= y < len(self.grid[y])
+            0 <= y < len(self.grid) 
+            and 0 <= x < len(self.grid[y])
         )
+
+    def can_move(
+        self,
+        x: int,
+        y: int,
+        direction: int
+    ) -> bool:
+        """Check if movement is possible in the given direction."""
+        if direction not in DIRECTIONS:
+            return False
+
+        if self.has_wall(x, y, direction):
+            return False
+        dx, dy = DIRECTIONS[direction]
+
+        new_x = x + dx
+        new_y = y + dy
+
+        return self.is_valid_cell(new_x, new_y):
+            
+        return True
 
     def generate(self) -> bool:
         """Generate the maze using the external package."""
