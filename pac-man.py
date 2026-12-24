@@ -1,7 +1,7 @@
 import sys
-from src.maze import Maze
 
 from src.config import Config
+from src.maze import Maze
 
 
 def main() -> None:
@@ -20,9 +20,9 @@ def main() -> None:
     level = config.data["levels"][0]
 
     maze = Maze(
-        level["width"], 
-        level["height"], 
-        config.data["seed"]
+        width=level["width"], 
+        height=level["height"], 
+        seed=config.data["seed"]
     )
     maze.generate()
 
