@@ -24,7 +24,8 @@ def main() -> None:
         height=level["height"], 
         seed=config.data["seed"]
     )
-    maze.generate()
+    if not maze.generate():
+        return
 
     for row in maze.grid:
         print(row)
