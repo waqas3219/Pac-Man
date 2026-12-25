@@ -1,4 +1,4 @@
-from mazegenerator import MazeGenerator
+from mazegenerator import MazeGenerator  # type: ignore[import-untyped]
 
 NORTH = 1 
 EAST = 2

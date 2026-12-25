@@ -5,39 +5,33 @@ from src.renderer import Renderer
 
 
 def main() -> None:
-    """Display a dynamically sized and centered maze."""
+    """Test the optimized maze renderer."""
     maze = Maze(15, 15, 42)
 
     if not maze.generate():
         return
 
     renderer = Renderer(900, 700)
-    renderer.calculate_layout(maze)
 
-    running = True
+    try:
+        renderer.build_maze_surface(maze)
 
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
+        running = True
 
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
+        while running:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
                     running = False
 
-        renderer.clear()
-        renderer.draw_maze(maze)
-        renderer.update()
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        running = False
 
-    renderer.close()
+            renderer.display_maze()
+            renderer.update()
 
-def grid_to_pixel(self, x: int, y: int) -> tuple[int, int]:
-    """Convert grid coordinates to pixel coordinates."""
-
-    px = ...
-    py = ...
-
-    return px, py
+    finally:
+        renderer.close()
 
 
 if __name__ == "__main__":
