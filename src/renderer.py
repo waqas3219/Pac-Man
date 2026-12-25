@@ -21,12 +21,18 @@ class Renderer:
         self.screen = pygame.display.set_mode(
             (self.width, self.height)
         )
+        self.maze_surface = pygame.Surface(
+            (self.width, self.height)
+        self.background_color = (0, 0, 50)
+        )
+        
 
         pygame.display.set_caption("Maze Game")
 
     def clear(self) -> None:
         """clear screen with background color"""
         self.screen.fill((0, 0, 50))
+        self.screen.fill(self.background_color)
 
     def update(self) -> None:
         """Update the display."""
@@ -44,7 +50,7 @@ class Renderer:
     ) -> None:
         """Draw a pixel at the specified coordinates."""
         if 0 <= x < self.width and 0 <= y < self.height:
-            self.screen.set_at((x, y), color)
+            self.maze_surface.set_at((x, y), color)
 
     def draw_line(
         self,
@@ -66,8 +72,7 @@ class Renderer:
 
     def draw_cell(self, maze: Maze, x: int, y: int) -> None:
         """Draw the walls of a single maze cell."""
-        px = self.offset_x + x * self.cell_size
-        py = self.offset_y + y * self.cell_size
+        px, py = self.grid_to_pixel(x, y)        
         size = self.cell_size
 
         if maze.has_wall(x, y, NORTH):
@@ -132,6 +137,14 @@ class Renderer:
         center_x = px + self.cell_size // 2
         center_y = py + self.cell_size // 2
 
-        return center_x, center_y   
+        return center_x, center_y
 
-   
+    def build_maze_surface(self, maze: Maze) -> None:
+        """Prepare the static maze background."""
+        self.calculate_layout(maze)
+        self.maze_surface.fill(self.background_color)
+        self.draw_maze(maze)
+
+    def display_maze(self) -> None:
+     """Display the cached maze background."""
+     self.screen.bilt()
