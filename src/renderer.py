@@ -1,5 +1,5 @@
 import pygame
-from src import maze
+
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 
 
@@ -66,8 +66,8 @@ class Renderer:
 
     def draw_cell(self, maze: Maze, x: int, y: int) -> None:
         """Draw the walls of a single maze cell."""
-        px = x * self.cell_size
-        py = y * self.cell_size
+        px = self.offset_x + x * self.cell_size
+        py = self.offset_y + y * self.cell_size
         size = self.cell_size
 
         if maze.has_wall(x, y, NORTH):
@@ -115,3 +115,23 @@ class Renderer:
 
         self.offset_x = self.margin + (available_width - maze_width) // 2
         self.offset_y = self.margin + (available_height - maze_height) // 2
+
+    def grid_to_pixel(self, x: int, y: int) -> tuple[int, int]:
+        """Convert grid coordinates to pixel coordinates."""
+
+        px = self.offset_x + x * self.cell_size
+        py = self.offset_y + y * self.cell_size
+
+        return px, py
+
+    def cell_center(self, x: int, y: int) -> tuple[int, int]:
+        """Return the center pixel coordinates of a cell."""
+
+        px, py = self.grid_to_pixel(x, y)
+
+        center_x = px + self.cell_size // 2
+        center_y = py + self.cell_size // 2
+
+        return center_x, center_y   
+
+   

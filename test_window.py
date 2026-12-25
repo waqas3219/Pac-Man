@@ -5,13 +5,14 @@ from src.renderer import Renderer
 
 
 def main() -> None:
-    """Display a generated maze."""
+    """Display a dynamically sized and centered maze."""
     maze = Maze(15, 15, 42)
 
     if not maze.generate():
         return
 
     renderer = Renderer(900, 700)
+    renderer.calculate_layout(maze)
 
     running = True
 
@@ -29,6 +30,14 @@ def main() -> None:
         renderer.update()
 
     renderer.close()
+
+def grid_to_pixel(self, x: int, y: int) -> tuple[int, int]:
+    """Convert grid coordinates to pixel coordinates."""
+
+    px = ...
+    py = ...
+
+    return px, py
 
 
 if __name__ == "__main__":
