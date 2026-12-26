@@ -8,8 +8,7 @@ class Player:
         """Initialize player inside the maze."""
         self.maze = maze  # use to access method
 
-        self.x = maze.width // 2
-        self.y = maze.height // 2
+        self.x, self.y = self.find_spawn()
         # player current movement
         self.direction: int | None = None
         self.next_direction: int | None = None
@@ -40,14 +39,14 @@ class Player:
         for y in range(self.maze.height):
             for x in range(self.maze.width):
 
-                if not self.is_valid_spawn(...):
+                if not self.is_valid_spawn(x, y):
                     continue
 
-                distance = abs(...) + abs(...)
+                distance = abs(x - center_x) + abs(y - center_y)
 
                 if distance < best_distance:
-                    best_distance = ...
-                    best_position = ...
+                    best_distance = distance
+                    best_position = (x, y)
 
         if best_position is None:
             raise ValueError("No valid spawn position found.")

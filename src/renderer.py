@@ -1,6 +1,7 @@
 import pygame
 
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST
+from src.player import Player
 
 
 class Renderer:
@@ -14,6 +15,7 @@ class Renderer:
 
         self.wall_color = (50, 150, 255)
         self.background_color = (0, 0, 50)
+        self.player_color = (255, 160, 30)
 
         self.margin = 20
         self.offset_x = 0
