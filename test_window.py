@@ -2,14 +2,25 @@ import pygame
 
 from src.maze import Maze
 from src.renderer import Renderer
+from src.player import Player
 
 
 def main() -> None:
-    """Test the optimized maze renderer."""
+    """Test the maze renderer and player."""
     maze = Maze(15, 15, 42)
 
     if not maze.generate():
         return
+
+    # ADD YOUR PLAYER CODE HERE
+    player = Player(maze)
+
+    print("Player X:", player.x)
+    print("Player Y:", player.y)
+    print("Cell value:", maze.grid[player.y][player.x])
+    print("Neighbors:", maze.get_neighbors(player.x, player.y))
+    print("Valid spawn:", player.is_valid_spawn(player.x, player.y))
+    # END OF PLAYER CODE
 
     renderer = Renderer(900, 700)
 
