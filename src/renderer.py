@@ -150,3 +150,19 @@ class Renderer:
     def display_maze(self) -> None:
         """Display the cached maze background."""
         self.screen.blit(self.maze_surface, (0, 0))
+
+    def draw_player(self, player: Player) -> None:
+        """Draw the player at the center of its maze cell."""
+
+        center_x, center_y = self.cell_center(player.x, player.y)
+
+        radius = self.cell_size // 3
+
+        for dy in range(-radius, radius + 1):
+            for dx in range(-radius, radius + 1):
+
+                if abs(dx) + abs(dy) <= radius:
+                    self.screen.set_at(
+                        (center_x + dx, center_y + dy),
+                        self.player_color
+                    )
