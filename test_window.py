@@ -32,6 +32,8 @@ def main() -> None:
         print(f"Error: {error}")
         return
 
+    pellets = Pellets(maze, (player.x, player.y))
+    pellets.generate()
     renderer = Renderer(900, 700)
 
     try:

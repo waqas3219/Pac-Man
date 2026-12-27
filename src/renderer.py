@@ -2,6 +2,7 @@ import pygame
 
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 from src.player import Player
+from src.pellets import Pellets
 
 
 class Renderer:
@@ -14,6 +15,8 @@ class Renderer:
         self.cell_size = 30
 
         self.wall_color = (50, 150, 255)
+        self.pellet_color = (255, 255, 255)
+        self.power_color = (255, 180, 100)
         self.background_color = (0, 0, 50)
         self.player_color = (255, 160, 30)
 
@@ -71,6 +74,25 @@ class Renderer:
         elif x1 == x2:
             for y in range(min(y1, y2), max(y1, y2) + 1):
                 self.draw_pixel(x1, y, color)
+
+    def draw_circle(
+        self,
+        center_x: int,
+        center_y: int,
+        radius: int,
+        color: tuple[int, int, int]
+    ) -> None:
+        """Draw a filled circle using individual pixels."""
+
+        for dy in range(-radius, radius + 1):
+            for dx in range(-radius, radius + 1):
+
+                if dx * dx + dy * dy <= radius * radius:
+                    x = center_x + dx
+                    y = center_y + dy
+
+                    if 0 <= x < self.width and 0 <= y < self.height:
+                        self.screen.set_at((x, y), color)
 
     def draw_cell(self, maze: Maze, x: int, y: int) -> None:
         """Draw the walls of a single maze cell."""
@@ -173,3 +195,30 @@ class Renderer:
                         (center_x + dx, center_y + dy),
                         self.player_color
                     )
+
+
+    def draw_pellets(self, pellets: Pellets) -> None:
+        """Draw regular and power pellets."""
+
+        regular_radius = max(1, self.cell_size // 12)
+        power_radius = max(2, self.cell_size // 5)
+
+        for x, y in pellets.regular:
+            center_x, center_y = self.cell_center(x, y)
+
+            self.draw_circle(
+                center_x,
+                center_y,
+                regular_radius,
+                self.pellet_color
+            )
+
+        for x, y in pellets.power:
+            center_x, center_y = self.cell_center(x, y)
+
+            self.draw_circle(                
+                center_x,
+                center_y,
+                power_radius,
+                self.power_color
+            )
