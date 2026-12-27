@@ -99,19 +99,29 @@ class Player:
 
         return True
 
-    def update(self, delta_time: float) -> None:
-        """Update movement according to elapsed time."""
+    def update(
+        self,
+        delta_time: float
+    ) -> list[tuple[int, int]]:
+        """Update movement and return reached cells."""
+
+        reached: list[tuple[int, int]] = []
+
         if self.direction is None:
-            return
+            return reached
 
         self.move_timer += delta_time
 
         while self.move_timer >= self.move_interval:
             self.move_timer -= self.move_interval
 
+            reached.append((self.x, self.y))
+
             if not self.move():
                 self.move_timer = 0.0
                 break
+
+        return reached
     
     def get_render_position(self) -> tuple[float, float]:
         """Calculate the interpolated player position."""

@@ -15,25 +15,43 @@ KEY_MAP: dict[int, int] = {
     pygame.K_RIGHT: EAST
 }
 
-TARGET_FPS = 60
-FRAME_DURATION = 1.0 / TARGET_FPS
+
+def get_pellet_score(pellet_type: str | None) -> int:
+    """Return points awarded for a collected pellet."""
+
+    if pellet_type == "regular":
+        return 10
+
+    if pellet_type == "power":
+        return 50
+
+    return 0
 
 
 def main() -> None:
-    """Test maze rendering and continuous player movement."""
+    """Test player movement, pellet collection and scoring."""
+
+    # Generate the maze
     maze = Maze(15, 15, 42)
 
     if not maze.generate():
         return
 
+    # Initialize the player
     try:
         player = Player(maze)
     except ValueError as error:
         print(f"Error: {error}")
         return
 
+    # Generate pellets
     pellets = Pellets(maze, (player.x, player.y))
     pellets.generate()
+
+    # Initialize score
+    score = 0
+
+    # Create the graphical window
     renderer = Renderer(900, 700)
 
     try:
@@ -43,15 +61,14 @@ def main() -> None:
         previous_time = time.perf_counter()
 
         while running:
-            # Calculate elapsed time between frames.
+            # Calculate elapsed time
             current_time = time.perf_counter()
             delta_time = current_time - previous_time
             previous_time = current_time
 
-            # Prevent excessive movement after long delays.
             delta_time = min(delta_time, 0.25)
 
-            # Process keyboard and window events.
+            # Handle keyboard and window events
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
@@ -66,20 +83,34 @@ def main() -> None:
             if not running:
                 break
 
-            # Update player movement.
-            player.update(delta_time)
+            # Update player movement
+            reached = player.update(delta_time)
 
-            # Render the maze and player.
+            # Collect pellets and update score
+            for x, y in reached:
+                pellet_type = pellets.collect(x, y)
+
+                if pellet_type is not None:
+                    score += get_pellet_score(pellet_type)
+
+                    print(
+                        f"Collected: {pellet_type} | "
+                        f"Score: {score} | "
+                        f"Remaining: {pellets.remaining()}"
+                    )
+
+            # Draw the game
             renderer.display_maze()
+            renderer.draw_pellets(pellets)
             renderer.draw_player(player)
             renderer.update()
 
-            # Limit the frame rate.
+            # Limit frame rate to approximately 60 FPS
             frame_time = time.perf_counter() - current_time
-            remaining_time = FRAME_DURATION - frame_time
+            sleep_time = (1 / 60) - frame_time
 
-            if remaining_time > 0:
-                time.sleep(remaining_time)
+            if sleep_time > 0:
+                time.sleep(sleep_time)
 
     finally:
         renderer.close()
