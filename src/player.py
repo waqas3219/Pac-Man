@@ -9,6 +9,10 @@ class Player:
         self.maze = maze  # use to access method
 
         self.x, self.y = self.find_spawn()
+
+        self.previous_x = self.x
+        self.previous_y = self.y
+
         # player current movement
         self.direction: int | None = None
         self.next_direction: int | None = None
@@ -63,6 +67,8 @@ class Player:
 
     def move(self) -> bool:
         """Move the player one cell if possible."""
+        self.previous_x = self.x
+        self.previous_y = self.y
 
         if self.next_direction is not None:
             if self.maze.can_move(
@@ -95,5 +101,15 @@ class Player:
         while self.move_timer >= self.move_interval:
             self.move()
             self.move_timer -= self.move_interval
+
+    def get_render_position(self) -> tuple[float, float]:
+        """Calculate the interpolated player position."""
+
+        progress = self.move_timer / self.move_interval
+
+        render_x = self.previous_x + (self.x - self.previous_x) * progress
+        render_y = self.previous_y, self.y
+
+        return render_x, render_y
 
 

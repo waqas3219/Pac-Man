@@ -152,15 +152,22 @@ class Renderer:
         self.screen.blit(self.maze_surface, (0, 0))
 
     def draw_player(self, player: Player) -> None:
-        """Draw the player at the center of its maze cell."""
+        """Draw the player using interpolated coordinates."""
 
-        center_x, center_y = self.cell_center(player.x, player.y)
+        render_x, render_y = player.get_render_position()
+
+        center_x = round(
+            self.offset_x + render_x * self.cell_size + self.cell_size // 2
+        )
+
+        center_y = round(
+        self.offset_y + render_y * self.cell_size + self.cell_size // 2
+        )
 
         radius = self.cell_size // 3
 
         for dy in range(-radius, radius + 1):
             for dx in range(-radius, radius + 1):
-
                 if abs(dx) + abs(dy) <= radius:
                     self.screen.set_at(
                         (center_x + dx, center_y + dy),
