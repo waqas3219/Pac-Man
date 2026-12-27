@@ -5,6 +5,7 @@ import pygame
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 from src.player import Player
 from src.renderer import Renderer
+from src.pellets import Pellets
 
 
 KEY_MAP: dict[int, int] = {
