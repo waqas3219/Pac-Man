@@ -41,7 +41,21 @@ class Pellets:
 
             for neighbor in self.maze.get_neighbors(x, y):
                 if neighbor not in visited:
-                    visited.add(set)
-                    queue.append(deque)
+                    visited.add(neighbor)
+                    queue.append(neighbor)
 
         return visited
+
+    def generate(self) -> None:
+        """Generate regular and power pellet positions."""
+
+        reachable = self.get_reachable()
+        corners = self.get_corners()
+
+        self.power = (reachable & corners) - {self.spawn}
+
+        self.regular = reachable - self.power - {self.spawn}
+
+    def remaining(self) -> int:
+        """Return the number of remaining pellets."""
+        return ...
