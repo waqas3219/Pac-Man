@@ -1,4 +1,4 @@
-from src.maze import Maze
+from src.maze import Maze, DIRECTIONS
 
 
 class Player:
@@ -52,5 +52,31 @@ class Player:
             raise ValueError("No valid spawn position found.")
 
         return best_position
+
+    def request_direction(self, direction: int) -> None:
+        """Store the direction requested by the player."""
+        if direction in DIRECTIONS:
+            self.next_direction = direction
+
+    def move(self) -> bool:
+        """Move the player one cell if possible."""
+
+        if self.next_direction is None:
+            return False
+
+        direction = self.next_direction
+        self.next_direction = None
+
+        if not self.maze.can_move(self.x, self.y, direction):
+            return False
+
+        dx, dy = DIRECTIONS[direction]
+
+        self.x += dx
+        self.y += dy
+
+        self.direction = direction
+
+        return True
 
 

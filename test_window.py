@@ -3,7 +3,14 @@ import pygame
 from src.maze import Maze
 from src.renderer import Renderer
 from src.player import Player
+from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 
+KEY_MAP: dict[int, int] = {
+    pygame.K_UP: NORTH,
+    pygame.K_DOWN: SOUTH,
+    pygame.K_LEFT: WEST,
+    pygame.K_RIGHT: EAST
+}
 
 def main() -> None:
     """Test the maze renderer and player."""

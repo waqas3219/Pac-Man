@@ -1,6 +1,7 @@
 import pytest
 from src.maze import Maze
 from src.player import Player
+from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 
 def test_no_valid_spawn() -> None:
     """Test a maze without accessible cells."""
@@ -47,3 +48,69 @@ def test_blocked_center() -> None:
 
     assert (player.x, player.y) != (7, 7)
     assert player.is_valid_spawn(player.x, player.y)
+
+def test_request_direction() -> None:
+    """Test requesting a movement direction."""
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    player = Player(maze)
+    player.request_direction(EAST)
+
+    assert player.next_direction == EAST
+
+def test_move_without_direction() -> None:
+    """Test movement without a requested direction."""
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    player = Player(maze)
+    position = (player.x, player.y)
+
+    assert not player.move()
+    assert (player.x, player.y) == position
+
+def test_successful_movement() -> None:
+    """Test movement through an open corridor."""
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    player = Player(maze)
+
+    player.x = 0
+    player.y = 0
+
+    player.request_direction(EAST)
+
+    assert player.move()
+    assert player.x == 1
+    assert player.y == 0
+    assert player.direction == EAST
+    assert player.next_direction is None
+
+def test_blocked_movement() -> None:
+    """Test that the player cannot cross walls."""
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    player = Player(maze)
+
+    player.x = 0
+    player.y = 0
+
+    player.request_direction(NORTH)
+
+    assert not player.move()
+    assert player.x == 0
+    assert player.y == 0
+
+def test_invalid_direction() -> None:
+    """Test rejection of invalid directions."""
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    player = Player(maze)
+    player.request_direction(999)
+
+    assert player.next_direction is None
+    assert not player.move()
