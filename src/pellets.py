@@ -25,9 +25,9 @@ class Pellets:
 
         return {
             (0, 0),
-            (width -1, 0),
-            (0, height -1),
-            (width -1, height -1)
+            (width - 1, 0),
+            (0, height - 1),
+            (width - 1, height - 1)
         }
 
     def get_reachable(self) -> set[tuple[int, int]]:
@@ -58,4 +58,23 @@ class Pellets:
 
     def remaining(self) -> int:
         """Return the number of remaining pellets."""
-        return ...
+        return len(self.regular) + len(self.power)
+
+    def is_complete(self) -> bool:
+        """Check whether all regular pellets have been collected."""
+        return not self.regular
+
+    def collect(self, x: int, y: int) -> str | None:
+        """Collect a pellet at the given position."""
+
+        position = (x, y)
+
+        if position in self.regular:
+            self.regular.remove(position)
+            return "regular"
+
+        if position in self.power:
+            self.power.remove(position)
+            return "power"
+
+        return None
