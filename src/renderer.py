@@ -161,7 +161,7 @@ class Renderer:
         )
 
         center_y = round(
-        self.offset_y + render_y * self.cell_size + self.cell_size // 2
+            self.offset_y + render_y * self.cell_size + self.cell_size // 2
         )
 
         radius = self.cell_size // 3

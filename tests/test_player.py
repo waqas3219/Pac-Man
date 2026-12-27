@@ -82,7 +82,6 @@ def test_successful_movement() -> None:
 
     player.request_direction(EAST)
 
-    assert player.move()
     assert player.x == 1
     assert player.y == 0
     assert player.direction == EAST
@@ -116,22 +115,34 @@ def test_invalid_direction() -> None:
     assert not player.move()
 
 def test_player_update() -> None:
-    """Test time-based player movement."""
+    """Test time-based movement and interpolation."""
     maze = Maze(15, 15, 42)
     assert maze.generate()
 
     player = Player(maze)
+
     player.x = 0
     player.y = 0
+    player.previous_x = 0
+    player.previous_y = 0
 
     player.request_direction(EAST)
 
-    player.update(0.1)
-
-    assert player.x == 0
+    # Movement starts immediately.
+    assert player.x == 1
     assert player.y == 0
 
+    # Check the initial visible position.
+    assert player.get_render_position() == pytest.approx((0.0, 0.0))
+
+    # Halfway through the first movement.
     player.update(0.1)
 
     assert player.x == 1
-    assert player.y == 0
+    assert player.get_render_position() == pytest.approx((0.5, 0.0))
+
+    # Complete the first movement.
+    player.update(0.1)
+
+    assert player.x == 2
+    assert player.get_render_position() == pytest.approx((1.0, 0.0))

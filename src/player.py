@@ -61,10 +61,16 @@ class Player:
         return best_position
 
     def request_direction(self, direction: int) -> None:
-        """Store the direction requested by the player."""
-        if direction in DIRECTIONS:
-            self.next_direction = direction
+        """Store a direction and start movement when stationary."""
+        if direction not in DIRECTIONS:
+            return
 
+        self.next_direction = direction
+
+        if self.direction is None:
+            self.move_timer = 0.0
+            self.move()
+            
     def move(self) -> bool:
         """Move the player one cell if possible."""
         self.previous_x = self.x
@@ -94,21 +100,26 @@ class Player:
         return True
 
     def update(self, delta_time: float) -> None:
-        """Update player movement according to elapsed time."""
+        """Update movement according to elapsed time."""
+        if self.direction is None:
+            return
 
         self.move_timer += delta_time
 
         while self.move_timer >= self.move_interval:
-            self.move()
             self.move_timer -= self.move_interval
 
+            if not self.move():
+                self.move_timer = 0.0
+                break
+    
     def get_render_position(self) -> tuple[float, float]:
         """Calculate the interpolated player position."""
 
         progress = self.move_timer / self.move_interval
 
         render_x = self.previous_x + (self.x - self.previous_x) * progress
-        render_y = self.previous_y, self.y
+        render_y = self.previous_y + (self.y - self.previous_y) * progress
 
         return render_x, render_y
 
