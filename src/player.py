@@ -13,6 +13,9 @@ class Player:
         self.direction: int | None = None
         self.next_direction: int | None = None
 
+        self.move_interval = 0.2
+        self.move_timer = 0.0
+
     def is_valid_spawn(self, x: int, y: int) -> bool:
         """Check whether the player can spawn at a cell."""
 
@@ -61,22 +64,36 @@ class Player:
     def move(self) -> bool:
         """Move the player one cell if possible."""
 
-        if self.next_direction is None:
+        if self.next_direction is not None:
+            if self.maze.can_move(
+                self.x, self.y, self.next_direction
+            ):
+                self.direction = self.next_direction
+                self.next_direction = None
+
+        if self.direction is None:
             return False
 
-        direction = self.next_direction
-        self.next_direction = None
-
-        if not self.maze.can_move(self.x, self.y, direction):
+        if not self.maze.can_move(
+            self.x, self.y, self.direction
+        ):
+            self.direction = None
             return False
 
-        dx, dy = DIRECTIONS[direction]
+        dx, dy = DIRECTIONS[self.direction]
 
         self.x += dx
-        self.y += dy
-
-        self.direction = direction
+        self.y += dy        
 
         return True
+
+    def update(self, delta_time: float) -> None:
+        """Update player movement according to elapsed time."""
+
+        self.move_timer += delta_time
+
+        while self.move_timer >= self.move_interval:
+            self.move()
+            self.move_timer -= self.move_interval
 
 

@@ -114,3 +114,24 @@ def test_invalid_direction() -> None:
 
     assert player.next_direction is None
     assert not player.move()
+
+def test_player_update() -> None:
+    """Test time-based player movement."""
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    player = Player(maze)
+    player.x = 0
+    player.y = 0
+
+    player.request_direction(EAST)
+
+    player.update(0.1)
+
+    assert player.x == 0
+    assert player.y == 0
+
+    player.update(0.1)
+
+    assert player.x == 1
+    assert player.y == 0
