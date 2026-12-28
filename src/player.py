@@ -8,7 +8,10 @@ class Player:
         """Initialize player inside the maze."""
         self.maze = maze  # use to access method
 
-        self.x, self.y = self.find_spawn()
+        self.spawn_x, self.spawn_y = self.find_spawn()
+
+        self.x = self.spawn_x
+        self.y = self.spawn_y
 
         self.previous_x = self.x
         self.previous_y = self.y
@@ -132,5 +135,19 @@ class Player:
         render_y = self.previous_y + (self.y - self.previous_y) * progress
 
         return render_x, render_y
+
+    def reset(self) -> None:
+        """Reset player position and movement after losing a life."""
+
+        self.x = self.spawn_x
+        self.y = self.spawn_y
+
+        self.previous_x = self.x
+        self.previous_y = self.y
+
+        self.direction = None
+        self.next_direction = None
+
+        self.move_timer = 0.0
 
 

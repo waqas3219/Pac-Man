@@ -1,6 +1,8 @@
 import time
 
 import pygame
+import math
+import time
 
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 from src.player import Player
@@ -50,6 +52,9 @@ def main() -> None:
 
     # Initialize score
     score = 0
+    lives = 3
+    level = 1
+    remaining_time = 60.0
 
     # Create the graphical window
     renderer = Renderer(900, 700)
@@ -67,6 +72,9 @@ def main() -> None:
             previous_time = current_time
 
             delta_time = min(delta_time, 0.25)
+            remaining_time = max(
+                0.0, remaining_time - delta_time
+            )
 
             # Handle keyboard and window events
             for event in pygame.event.get():
@@ -104,7 +112,12 @@ def main() -> None:
             renderer.draw_pellets(pellets)
             renderer.draw_player(player)
 
-            renderer.draw_score(score)
+            renderer.draw_hud(
+                score,
+                lives,
+                level,
+                math.ceil(remaining_time)
+            )
 
             renderer.update()
 
