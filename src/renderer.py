@@ -3,6 +3,7 @@ import pygame
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 from src.player import Player
 from src.pellets import Pellets
+from src.bitmap import FONT
 
 
 class Renderer:
