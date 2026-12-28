@@ -1,12 +1,12 @@
 import sys
 
 from src.config import Config
-from src.maze import Maze
-from src.maze import Maze, NORTH, EAST, SOUTH, WEST
+from src.engine import Engine
 
 
 def main() -> None:
-    """Start the application and load its configuration."""
+    """Load configuration and start the game."""
+
     if len(sys.argv) != 2:
         print("Usage: python3 pac-man.py config.json")
         return
@@ -14,32 +14,20 @@ def main() -> None:
     filename = sys.argv[1]
 
     if not filename.lower().endswith(".json"):
-        print("Error: Configuration file must have a .json extension file.")
+        print("Error: Configuration file must have a .json extension.")
         return
 
-    config = Config(filename)
-    level = config.data["levels"][0]
+    try:
+        config = Config(filename)
 
-    maze = Maze(
-        width=level["width"], 
-        height=level["height"], 
-        seed=config.data["seed"]
-    )
-    if not maze.generate():
-        return
+        if not config.data:
+            return
 
-    for row in maze.grid:
-        print(row)
+        engine = Engine(config)
+        engine.run()
 
-    print("Lives:", config.data["lives"])
-    print("Seed:", config.data["seed"])
-    print("Level maximum time:", config.data["level_max_time"])
-    print("Number of levels:", len(config.data["levels"]))
-
-    for number, level in enumerate(config.data["levels"], start=1):
-        print(f"\nLevel {number}")
-        print(f"Width: {level['width']}")
-        print(f"Height: {level['height']}")
+    except (ValueError, KeyError, OSError) as error:
+        print(f"Error: {error}")
 
 
 if __name__ == "__main__":
