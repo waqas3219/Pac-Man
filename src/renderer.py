@@ -235,3 +235,36 @@ class Renderer:
                 power_radius,
                 self.power_color
             )
+
+    def draw_character(
+        self,
+        character: str,
+        x: int,
+        y: int,
+        scale: int,
+        color: tuple[int, int, int]
+    ) -> None:
+        """Draw a bitmap character using individual pixels."""
+
+        if character not in FONT:
+            return
+
+        pattern = FONT[character]
+
+        for row, line in enumerate(pattern):
+            for column, pixel in enumerate(line):
+
+                if pixel == "1":
+                    start_x = x + column * scale
+                    start_y = y + row * scale
+
+                    for dy in range(scale):
+                        for dx in range(scale):
+                            px = start_x + dx
+                            py = start_y + dy
+
+                            if 0 <= px < self.width:
+                                if 0 <= py < self.height:
+                                    self.screen.set_at(
+                                        (px, py), color
+                                    )

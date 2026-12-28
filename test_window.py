@@ -103,6 +103,11 @@ def main() -> None:
             renderer.display_maze()
             renderer.draw_pellets(pellets)
             renderer.draw_player(player)
+
+            renderer.draw_character(
+                "S", 20, 15, 3, (255, 255, 255)
+            )
+
             renderer.update()
 
             # Limit frame rate to approximately 60 FPS

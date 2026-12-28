@@ -1,16 +1,35 @@
 from src.bitmap import FONT
 
 
+def display_text(text: str) -> None:
+    """Display bitmap text in the terminal."""
+
+    for row in range(7):
+        line = ""
+
+        for character in text:
+            pattern = FONT[character]
+            pixels = pattern[row]
+
+            line += pixels.replace("1", "█").replace("0", " ")
+            line += " "
+
+        print(line)
+
+
 def main() -> None:
-    """Display bitmap characters in the terminal."""
+    """Test bitmap words and numbers."""
 
-    for character, pattern in FONT.items():
-        print(f"Character: {character}")
+    display_text("SCORE: 120")
+    print()
 
-        for row in pattern:
-            print(row.replace("1", "█").replace("0", " "))
+    display_text("LIVES: 3")
+    print()
 
-        print()
+    display_text("LEVEL: 1")
+    print()
+
+    display_text("TIME: 60")
 
 
 if __name__ == "__main__":
