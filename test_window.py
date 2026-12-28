@@ -104,9 +104,7 @@ def main() -> None:
             renderer.draw_pellets(pellets)
             renderer.draw_player(player)
 
-            renderer.draw_character(
-                "S", 20, 15, 3, (255, 255, 255)
-            )
+            renderer.draw_score(score)
 
             renderer.update()
 

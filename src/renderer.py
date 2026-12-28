@@ -268,3 +268,70 @@ class Renderer:
                                     self.screen.set_at(
                                         (px, py), color
                                     )
+
+    def draw_text(
+        self,
+        text: str,
+        x: int,
+        y: int,
+        scale: int,
+        color: tuple[int, int, int]
+    ) -> None:
+        """Draw a string using bitmap characters."""
+
+        current_x = x
+
+        for character in text:
+            self.draw_character(
+                character,
+                current_x,
+                y,
+                scale,
+                color
+            )
+
+            current_x += 6 * scale
+
+    def draw_hud(
+        self,
+        score: int,
+        lives: int,
+        level: int,
+        remaining_time: int
+    ) -> None:
+        """Display score, lives, level and remaining time."""
+
+        scale = 3
+        y = 15
+
+        self.draw_text(
+            f"SCORE: {score}",
+            20,
+            y,
+            scale,
+            self.text_color
+        )
+
+        self.draw_text(
+            f"LIVES: {lives}",
+            self.width // 4,
+            y,
+            scale,
+            self.text_color
+        )
+
+        self.draw_text(
+            f"LEVEL: {level}",
+            self.width // 2,
+            y,
+            scale,
+            self.text_color
+        )
+
+        self.draw_text(
+            f"TIME: {remaining_time}",
+            3 * self.width // 4,
+            y,
+            scale,
+            self.text_color
+        )
