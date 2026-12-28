@@ -1,3 +1,6 @@
+import math
+import time
+
 import pygame
 
 from src.config import Config
@@ -12,6 +15,7 @@ KEY_MAP: dict[int, int] = {
     pygame.K_LEFT: WEST,
     pygame.K_RIGHT: EAST
 }
+
 
 class Engine:
     """Manage game logic, state and execution."""
@@ -30,6 +34,7 @@ class Engine:
 
         self.running = False
         self.game_over = False
+        self.victory = False
 
         self.renderer = Renderer(900, 700)
 
@@ -99,4 +104,94 @@ class Engine:
                     self.running = False
 
                 elif event.key in KEY_MAP:
-                    self.player.request_direction(...)
+                    self.player.request_direction(KEY_MAP[event.key])
+
+    def update(self, delta_time: float) -> None:
+        """Update movement, timer, scoring and level progression."""
+
+        if self.game_over or self.victory:
+            return
+
+        # Update countdown timer
+        self.remaining_time = max(
+            0.0, self.remaining_time - delta_time
+        )
+
+        # Handle timeout
+        if self.remaining_time <= 0:
+            self.lose_life()
+            return
+
+        # Update player movement
+        reached = self.player.update(delta_time)
+
+        # Collect pellets and update score
+        for x, y in reached:
+            pellet_type = self.pellets.collect(x, y)
+
+            if pellet_type == "regular":
+                self.score += self.config.data["points_per_pacgum"]
+
+            elif pellet_type == "power":
+                self.score += self.config.data[
+                    "points_per_super_pacgum"
+                ]
+
+        # Check level completion
+        if self.pellets.is_complete():
+            total_levels = len(self.config.data["levels"])
+
+            if self.current_level < total_levels:
+                self.load_level(self.current_level + 1)
+
+            else:
+                self.victory = True
+                self.running = False
+
+    def render(self) -> None:
+        """Draw all game elements on the screen."""
+
+        self.renderer.display_maze()
+        self.renderer.draw_pellets(self.pellets)
+        self.renderer.draw_player(self.player)
+
+        self.renderer.draw_hud(
+            self.score,
+            self.lives,
+            self.current_level,
+            math.ceil(self.remaining_time)
+        )
+
+        self.renderer.update()
+
+    def run(self) -> None:
+        """Run the main game loop."""
+
+        self.running = True
+        previous_time = time.perf_counter()
+
+        try:
+            while self.running:
+                current_time = time.perf_counter()
+                delta_time = current_time - previous_time
+                previous_time = current_time
+
+                delta_time = min(delta_time, 0.25)
+
+                self.handle_events()
+
+                if not self.running:
+                    break
+
+                self.update(delta_time)
+                self.render()
+
+                # Limit frame rate to approximately 60 FPS
+                frame_time = time.perf_counter() - current_time
+                sleep_time = (1 / 60) - frame_time
+
+                if sleep_time > 0:
+                    time.sleep(sleep_time)
+
+        finally:
+            self.renderer.close()
