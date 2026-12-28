@@ -54,7 +54,9 @@ def main() -> None:
     score = 0
     lives = 3
     level = 1
-    remaining_time = 60.0
+
+    level_duration = 5.0
+    remaining_time = level_duration
 
     # Create the graphical window
     renderer = Renderer(900, 700)
@@ -75,6 +77,19 @@ def main() -> None:
             remaining_time = max(
                 0.0, remaining_time - delta_time
             )
+
+            if remaining_time <= 0:
+                lives -= 1
+
+                print(f"Time expired! Lives remaining: {lives}")
+
+                if lives <= 0:
+                    print("GAME OVER")
+                    print(f"Final score: {score}")
+                    break
+
+                player.reset()
+                remaining_time = level_duration
 
             # Handle keyboard and window events
             for event in pygame.event.get():

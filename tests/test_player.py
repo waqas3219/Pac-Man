@@ -146,3 +146,35 @@ def test_player_update() -> None:
 
     assert player.x == 2
     assert player.get_render_position() == pytest.approx((1.0, 0.0))
+
+def test_player_reset() -> None:
+    """Test player reset after losing a life."""
+    maze = Maze(15, 15, 42)
+
+    assert maze.generate()
+
+    player = Player(maze)
+
+    spawn_x = player.spawn_x
+    spawn_y = player.spawn_y
+
+    # Simulate movement
+    player.x = 2
+    player.y = 3
+    player.previous_x = 1
+    player.previous_y = 3
+    player.direction = EAST
+    player.next_direction = NORTH
+    player.move_timer = 0.15
+
+    player.reset()
+
+    assert player.x == spawn_x
+    assert player.y == spawn_y
+
+    assert player.previous_x == spawn_x
+    assert player.previous_y == spawn_y
+
+    assert player.direction is None
+    assert player.next_direction is None
+    assert player.move_timer == 0.0
