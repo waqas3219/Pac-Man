@@ -21,6 +21,8 @@ class Renderer:
         self.player_color = (255, 160, 30)
 
         self.margin = 20
+        self.hud_height = 50
+        self.text_color = (255, 255, 255)
         self.offset_x = 0
         self.offset_y = 0
 
@@ -129,10 +131,13 @@ class Renderer:
                 self.draw_cell(maze, x, y)
 
     def calculate_layout(self, maze: Maze) -> None:
-        """Calculate cell size and center the maze."""
+        """Calculate cell size and center the maze below the HUD."""
 
         available_width = self.width - (2 * self.margin)
-        available_height = self.height - (2 * self.margin)
+
+        available_height = (
+            self.height - (2 * self.margin) - self.hud_height
+        )
 
         cell_width = available_width // maze.width
         cell_height = available_height // maze.height
@@ -142,8 +147,15 @@ class Renderer:
         maze_width = maze.width * self.cell_size
         maze_height = maze.height * self.cell_size
 
-        self.offset_x = self.margin + (available_width - maze_width) // 2
-        self.offset_y = self.margin + (available_height - maze_height) // 2
+        self.offset_x = (
+            self.margin + (available_width - maze_width) // 2
+        )
+
+        self.offset_y = (
+            self.hud_height
+            + self.margin
+            + (available_height - maze_height) // 2
+        )
 
     def grid_to_pixel(self, x: int, y: int) -> tuple[int, int]:
         """Convert grid coordinates to pixel coordinates."""
