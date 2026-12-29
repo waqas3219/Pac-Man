@@ -2,6 +2,7 @@ import math
 import time
 
 import pygame
+from src.ghost import Ghost
 
 from src.config import Config
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST

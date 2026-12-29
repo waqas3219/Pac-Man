@@ -4,6 +4,7 @@ from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 from src.player import Player
 from src.pellets import Pellets
 from src.bitmap import FONT
+from src.ghost import Ghost
 
 
 class Renderer:
@@ -208,6 +209,36 @@ class Renderer:
                         (center_x + dx, center_y + dy),
                         self.player_color
                     )
+
+    def draw_ghost(self, ghost: Ghost) -> None:
+        """Draw a moving ghost using its interpolated position."""
+
+        render_x, render_y = ghost.get_render_position()
+
+        center_x = round(
+            self.offset_x + render_x * self.cell_size
+            + self.cell_size // 2
+        )
+
+        center_y = round(
+            self.offset_y + render_y * self.cell_size
+            + self.cell_size // 2
+        )
+
+        radius = self.cell_size // 3
+
+        self.draw_circle(
+            center_x,
+            center_y,
+            radius,
+            ghost.color
+        )
+
+    def draw_ghosts(self, ghosts: list[Ghost]) -> None:
+        """Draw all ghosts inside the maze."""
+
+        for ghost in ghosts:
+            self.draw_ghost(ghost)
 
 
     def draw_pellets(self, pellets: Pellets) -> None:

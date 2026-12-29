@@ -53,3 +53,79 @@ def test_get_possible_moves() -> None:
     assert WEST not in available
     assert EAST in available
     assert SOUTH in available
+
+
+def test_choose_direction() -> None:
+    """Test that the ghost chooses a valid direction."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    direction = ghost.choose_direction()
+
+    assert direction in ghost.get_possible_moves()
+
+def test_avoid_reverse() -> None:
+    """Test that the ghost avoids reversing when possible."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    ghost.direction = WEST
+
+    assert ghost.choose_direction() == SOUTH
+
+def test_ghost_move() -> None:
+    """Test that the ghost moves to a reachable cell."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    neighbors = maze.get_neighbors(0, 0)
+
+    assert ghost.move()
+
+    assert (ghost.x, ghost.y) in neighbors
+    assert ghost.previous_x == 0
+    assert ghost.previous_y == 0
+
+def test_render_position() -> None:
+    """Test interpolated ghost coordinates."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    ghost.previous_x = 2
+    ghost.previous_y = 3
+
+    ghost.x = 3
+    ghost.y = 3
+
+    ghost.move_timer = 0.15
+
+    render_x, render_y = ghost.get_render_position()
+
+    assert render_x == 2.5
+    assert render_y == 3.0
+
+def test_ghost_update() -> None:
+    """Test automatic ghost movement."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    ghost.update(0.1)
+
+    assert ghost.direction is not None
+    assert ghost.move_timer > 0
+    assert (ghost.x, ghost.y) in maze.get_neighbors(0, 0)
