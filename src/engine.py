@@ -76,7 +76,42 @@ class Engine:
 
         self.remaining_time = self.level_duration
 
+        self.create_ghosts()
+
         self.renderer.build_maze_surface(self.maze)
+
+    def create_ghosts(self) -> None:
+        """Create four ghosts at the maze corners."""
+
+        width = self.maze.width
+        height = self.maze.height
+
+        positions = [
+            (0, 0),
+            (width - 1, 0),
+            (0, height - 1),
+            (width - 1, height - 1)
+        ]
+
+        colors = [
+            (160, 100, 255),
+            (80, 255, 150),
+            (255, 100, 160),
+            (100, 200, 255)
+        ]
+
+        self.ghosts: list[Ghost] = []
+
+        for position, color in zip(positions, colors):
+            x, y = position
+
+            if not self.maze.get_neighbors(x, y):
+                raise ValueError(
+                    f"Invalid ghost spawn position: {position}"
+                )
+
+            ghost = Ghost(self.maze, position, color)
+            self.ghosts.append(ghost)
 
     def lose_life(self) -> None:
         """Remove one life and reset the player."""
@@ -125,6 +160,9 @@ class Engine:
 
         # Update player movement
         reached = self.player.update(delta_time)
+        # Update ghost movement
+        for ghost in self.ghosts:
+            ghost.update(delta_time)
 
         # Collect pellets and update score
         for x, y in reached:
