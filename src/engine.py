@@ -192,6 +192,7 @@ class Engine:
 
         self.renderer.display_maze()
         self.renderer.draw_pellets(self.pellets)
+        self.renderer.draw_ghosts(self.ghosts)
         self.renderer.draw_player(self.player)
 
         self.renderer.draw_hud(
@@ -202,7 +203,7 @@ class Engine:
         )
 
         self.renderer.update()
-
+    
     def run(self) -> None:
         """Run the main game loop."""
 
