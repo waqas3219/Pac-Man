@@ -1,7 +1,7 @@
-from src.maze import Maze
+from src.maze import Maze, DIRECTIONS
 
 
-class Enemy:
+class Ghost:
     """Manage enemy position and movement."""
 
     def __init__(
@@ -31,12 +31,23 @@ class Enemy:
     def reset(self) -> None:
         """Reset the enemy to its original spawn position."""
 
-        self.x = ...
-        self.y = ...
+        self.x = self.spawn_x
+        self.y = self.spawn_y
 
-        self.previous_x = ...
-        self.previous_y = ...
+        self.previous_x = self.x
+        self.previous_y = self.y
 
-        self.direction = ...
+        self.direction = None
 
-        self.move_timer = ...
+        self.move_timer = 0.0
+
+    def get_possible_moves(self) -> list[int]:
+        """Return all possible movement directions."""
+
+        available: list[int] = []
+
+        for direction in DIRECTIONS:
+            if self.maze.can_move(self.x, self.y, direction):
+                available.append(direction)
+
+        return available

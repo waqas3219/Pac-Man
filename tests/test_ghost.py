@@ -1,0 +1,55 @@
+from src.maze import Maze, NORTH, EAST, SOUTH, WEST
+from src.ghost import Ghost
+
+
+def test_ghost_initialization() -> None:
+    """Test ghost initialization."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    assert ghost.x == 0
+    assert ghost.y == 0
+    assert ghost.direction is None
+    assert ghost.move_timer == 0.0
+
+
+def test_ghost_reset() -> None:
+    """Test resetting ghost position."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    ghost.x = 5
+    ghost.y = 6
+    ghost.direction = EAST
+    ghost.move_timer = 0.15
+
+    ghost.reset()
+
+    assert ghost.x == 0
+    assert ghost.y == 0
+    assert ghost.previous_x == 0
+    assert ghost.previous_y == 0
+    assert ghost.direction is None
+    assert ghost.move_timer == 0.0
+
+
+def test_get_possible_moves() -> None:
+    """Test available movement directions."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    available = ghost.get_possible_moves()
+
+    assert NORTH not in available
+    assert WEST not in available
+    assert EAST in available
+    assert SOUTH in available
