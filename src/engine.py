@@ -113,6 +113,29 @@ class Engine:
             ghost = Ghost(self.maze, position, color)
             self.ghosts.append(ghost)
 
+    def find_collision(self, ghost: Ghost) -> bool:
+        """Check whether the player touches a ghost."""
+
+        player_x, player_y = self.player.get_render_position()
+        ghost_x, ghost_y = ghost.get_render_position()
+
+        dx = player_x - ghost_x
+        dy = player_y - ghost_y
+
+        distance = math.hypot(dx, dy)
+
+        return distance <= 0.6
+
+    def process_collisions(self) -> bool:
+        """Handle collisions between the player and ghosts."""
+
+        for ghost in self.ghosts:
+            if self.find_collision(ghost):
+                self.lose_life()
+                return True
+
+        return False
+
     def lose_life(self) -> None:
         """Remove one life and reset the player."""
 
@@ -124,6 +147,10 @@ class Engine:
             return
 
         self.player.reset()
+
+        for ghost in self.ghosts:
+            ghost.reset()
+
         self.remaining_time = self.level_duration
 
     def handle_events(self) -> None:
@@ -163,6 +190,10 @@ class Engine:
         # Update ghost movement
         for ghost in self.ghosts:
             ghost.update(delta_time)
+
+        # Check player and ghost collisions
+        if self.process_collisions():
+            return
 
         # Collect pellets and update score
         for x, y in reached:
