@@ -1,4 +1,14 @@
-from src.maze import Maze, DIRECTIONS
+import random
+
+from src.maze import Maze, DIRECTIONS, NORTH, EAST, SOUTH, WEST
+
+
+OPPOSITE: dict[int, int] = {
+    NORTH: SOUTH,
+    SOUTH: NORTH,
+    EAST: WEST,
+    WEST: EAST
+}
 
 
 class Ghost:
@@ -51,3 +61,66 @@ class Ghost:
                 available.append(direction)
 
         return available
+
+    def choose_direction(self) -> int | None:
+        """Choose a random direction while avoiding reversal."""
+
+        available = self.get_possible_moves()
+
+        if not available:
+            return None
+
+        if self.direction is not None:
+            opposite = OPPOSITE[self.direction]
+
+            if len(available) > 1 and opposite in available:
+                available.remove(opposite)
+
+        return random.choice(available)
+
+    def move(self) -> bool:
+        """Move the ghost one cell automatically."""
+
+        self.previous_x = self.x
+        self.previous_y = self.y
+
+        direction = self.choose_direction()
+
+        if direction is None:
+            self.direction = None
+            return False
+
+        self.direction = direction
+
+        dx, dy = DIRECTIONS[self.direction]
+
+        self.x += dx
+        self.y += dy
+
+        return True
+
+    def update(self, delta_time: float) -> None:
+        """Update automatic ghost movement."""
+
+        if self.direction is None:
+            if not self.move():
+                return
+
+        self.move_timer += delta_time
+
+        while self.move_timer >= self.move_interval:
+            self.move_timer -= self.move_interval
+
+            if not self.move():
+                self.move_timer = 0.0
+                break
+
+    def get_render_position(self) -> tuple[float, float]:
+        """Calculate the interpolated ghost position."""
+
+        progress = self.move_timer / self.move_interval
+
+        render_x = self.previous_x + (self.x - self.previous_x) * progress
+        render_y = self.previous_y + (self.y - self.previous_y) * progress
+
+        return render_x, render_y
