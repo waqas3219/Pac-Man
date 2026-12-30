@@ -384,6 +384,38 @@ class Renderer:
                 color
             )
 
+    def draw_pause_menu(
+        self,
+        options: list[str],
+        selected: int
+    ) -> None:
+        """Draw the pause menu."""
+
+        self.clear()
+
+        self.draw_centered_text(
+            "PAUSED",
+            180,
+            6,
+            (255, 180, 50)
+        )
+
+        for index, option in enumerate(options):
+
+            if index == selected:
+                color = (255, 180, 50)
+                text = "> " + option
+            else:
+                color = (255, 255, 255)
+                text = option
+
+            self.draw_centered_text(
+                text,
+                320 + index * 60,
+                3,
+                color
+            )
+
     def draw_hud(
         self,
         score: int,

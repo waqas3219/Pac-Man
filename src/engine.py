@@ -49,9 +49,29 @@ class Engine:
 
         self.selected_option = 0
 
+        self.pause_options = [
+            "RESUME",
+            "MAIN MENU"
+        ]
+
+        self.selected_pause = 0
+
         self.renderer = Renderer(900, 700)
 
         self.load_level(1)
+
+    def start_game(self) -> None:
+        """Start a new game with the initial configuration."""
+
+        self.score = 0
+        self.lives = self.config.data["lives"]
+
+        self.game_over = False
+        self.victory = False
+
+        self.load_level(1)
+
+        self.state = "playing"
 
     def load_level(self, level_number: int) -> None:
         """Load a level from the configuration."""
@@ -219,18 +239,22 @@ class Engine:
                 elif self.state == "playing":
 
                     if event.key == pygame.K_ESCAPE:
-                        self.state = "menu"
+                        self.state = "paused"
+                        self.selected_pause = 0
 
                     elif event.key in KEY_MAP:
                         self.player.request_direction(
                             KEY_MAP[event.key]
                         )
 
+                elif self.state == "paused":
+                    self.handle_pause(event.key)
+
                 elif self.state in ("highscores", "instructions"):
 
                     if event.key == pygame.K_ESCAPE:
                         self.state = "menu"
-    
+
     def handle_menu(self, key: int) -> None:
         """Handle keyboard navigation in the main menu."""
 
@@ -250,13 +274,44 @@ class Engine:
         elif key == pygame.K_ESCAPE:
             self.running = False
 
+    def handle_pause(self, key: int) -> None:
+        """Handle keyboard navigation in the pause menu."""
+
+        if key == pygame.K_UP:
+            self.selected_pause = (
+                self.selected_pause - 1
+            ) % len(self.pause_options)
+
+        elif key == pygame.K_DOWN:
+            self.selected_pause = (
+                self.selected_pause + 1
+            ) % len(self.pause_options)
+
+        elif key == pygame.K_RETURN:
+            self.select_pause_option()
+
+        elif key == pygame.K_ESCAPE:
+            self.state = "playing"
+
+    def select_pause_option(self) -> None:
+        """Execute the selected pause menu option."""
+
+        option = self.pause_options[self.selected_pause]
+
+        if option == "RESUME":
+            self.state = "playing"
+
+        elif option == "MAIN MENU":
+            self.state = "menu"
+            self.selected_option = 0
+
     def select_option(self) -> None:
         """Execute the selected main menu option."""
 
         option = self.menu_options[self.selected_option]
 
         if option == "START GAME":
-            self.state = "playing"
+            self.start_game()
 
         elif option == "HIGHSCORES":
             self.state = "highscores"
@@ -337,6 +392,12 @@ class Engine:
                 self.selected_option
             )
 
+        elif self.state == "paused":
+            self.renderer.draw_pause_menu(
+                self.pause_options,
+                self.selected_pause
+            )
+        
         elif self.state == "playing":
             self.renderer.display_maze()
             self.renderer.draw_pellets(self.pellets)
