@@ -113,6 +113,12 @@ class Engine:
             ghost = Ghost(self.maze, position, color)
             self.ghosts.append(ghost)
 
+    def activate_power(self) -> None:
+        """Activate frightened mode for all active ghosts."""
+
+        for ghost in self.ghosts:
+            ghost.frighten()
+
     def find_collision(self, ghost: Ghost) -> bool:
         """Check whether the player touches a ghost."""
 
@@ -127,10 +133,24 @@ class Engine:
         return distance <= 0.6
 
     def process_collisions(self) -> bool:
-        """Handle collisions between the player and ghosts."""
+        """Process collisions according to ghost states."""
 
         for ghost in self.ghosts:
-            if self.find_collision(ghost):
+
+            if ghost.state == "eaten":
+                continue
+
+            if not self.find_collision(ghost):
+                continue
+
+            if ghost.state == "frightened":
+                ghost.eat()
+
+                self.score += self.config.data[
+                    "points_per_ghost"
+                ]
+
+            else:
                 self.lose_life()
                 return True
 
@@ -168,9 +188,9 @@ class Engine:
 
                 elif event.key in KEY_MAP:
                     self.player.request_direction(KEY_MAP[event.key])
-
+                    
     def update(self, delta_time: float) -> None:
-        """Update movement, timer, scoring and level progression."""
+        """Update movement, scoring, collisions and levels."""
 
         if self.game_over or self.victory:
             return
@@ -187,25 +207,30 @@ class Engine:
 
         # Update player movement
         reached = self.player.update(delta_time)
+
         # Update ghost movement
         for ghost in self.ghosts:
             ghost.update(delta_time)
 
-        # Check player and ghost collisions
-        if self.process_collisions():
-            return
-
-        # Collect pellets and update score
+        # Collect pellets
         for x, y in reached:
             pellet_type = self.pellets.collect(x, y)
 
             if pellet_type == "regular":
-                self.score += self.config.data["points_per_pacgum"]
+                self.score += self.config.data[
+                    "points_per_pacgum"
+                ]
 
             elif pellet_type == "power":
                 self.score += self.config.data[
                     "points_per_super_pacgum"
                 ]
+
+                self.activate_power()
+
+        # Process collisions
+        if self.process_collisions():
+            return
 
         # Check level completion
         if self.pellets.is_complete():
@@ -217,7 +242,7 @@ class Engine:
             else:
                 self.victory = True
                 self.running = False
-
+    
     def render(self) -> None:
         """Draw all game elements on the screen."""
 

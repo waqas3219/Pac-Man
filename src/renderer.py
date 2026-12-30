@@ -211,7 +211,10 @@ class Renderer:
                     )
 
     def draw_ghost(self, ghost: Ghost) -> None:
-        """Draw a moving ghost using its interpolated position."""
+        """Draw a ghost according to its current state."""
+
+        if ghost.state == "eaten":
+            return
 
         render_x, render_y = ghost.get_render_position()
 
@@ -227,11 +230,16 @@ class Renderer:
 
         radius = self.cell_size // 3
 
+        if ghost.state == "frightened":
+            color = ghost.frightened_color
+        else:
+            color = ghost.color
+
         self.draw_circle(
             center_x,
             center_y,
             radius,
-            ghost.color
+            color
         )
 
     def draw_ghosts(self, ghosts: list[Ghost]) -> None:
