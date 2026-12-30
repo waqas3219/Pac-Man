@@ -1,6 +1,6 @@
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 from src.ghost import Ghost
-
+from src.find_path import FindPath
 
 def test_ghost_initialization() -> None:
     """Test ghost initialization."""
@@ -191,3 +191,90 @@ def test_ghost_respawn() -> None:
     assert ghost.x == ghost.spawn_x
     assert ghost.y == ghost.spawn_y
     assert ghost.respawn_timer == 0.0
+
+def test_chase_player() -> None:
+    """Test that the ghost chooses the shortest route."""
+
+    maze = Maze(3, 3, 42)
+
+    maze.grid = [
+        [9, 1, 3],
+        [8, 0, 2],
+        [12, 4, 6]
+    ]
+
+    ghost = Ghost(maze, (1, 1), (150, 100, 255))
+
+    finder = FindPath(maze)
+    distances = finder.get_distances((2, 1))
+
+    assert ghost.chase_player(distances) == EAST
+
+def test_flee_player() -> None:
+    """Test that the ghost moves away from the player."""
+
+    maze = Maze(3, 3, 42)
+
+    maze.grid = [
+        [9, 5, 3],
+        [12, 5, 6],
+        [15, 15, 15]
+    ]
+
+    ghost = Ghost(maze, (1, 0), (150, 100, 255))
+
+    finder = FindPath(maze)
+    distances = finder.get_distances((2, 0))
+
+    assert ghost.flee_player(distances) == WEST
+
+def test_normal_ghost_decision() -> None:
+    """Test chasing behaviour in the normal state."""
+
+    maze = Maze(3, 3, 42)
+
+    maze.grid = [
+        [9, 1, 3],
+        [8, 0, 2],
+        [12, 4, 6]
+    ]
+
+    ghost = Ghost(maze, (1, 1), (150, 100, 255))
+
+    finder = FindPath(maze)
+    ghost.distances = finder.get_distances((2, 1))
+
+    assert ghost.choose_direction() == EAST
+
+def test_frightened_ghost_decision() -> None:
+    """Test fleeing behaviour in the frightened state."""
+
+    maze = Maze(3, 3, 42)
+
+    maze.grid = [
+        [9, 5, 3],
+        [12, 5, 6],
+        [15, 15, 15]
+    ]
+
+    ghost = Ghost(maze, (1, 0), (150, 100, 255))
+
+    finder = FindPath(maze)
+    ghost.distances = finder.get_distances((2, 0))
+
+    ghost.frighten()
+
+    assert ghost.choose_direction() == WEST
+
+def test_eaten_ghost_decision() -> None:
+    """Test that an eaten ghost cannot choose a direction."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    ghost.frighten()
+    ghost.eat()
+
+    assert ghost.choose_direction() is None

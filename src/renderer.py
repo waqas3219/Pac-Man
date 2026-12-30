@@ -331,6 +331,59 @@ class Renderer:
 
             current_x += 6 * scale
 
+    def draw_centered_text(
+        self,
+        text: str,
+        y: int,
+        scale: int,
+        color: tuple[int, int, int]
+    ) -> None:
+        """Draw horizontally centered bitmap text."""
+
+        text_width = (len(text) * 6 - 1) * scale
+
+        x = (self.width - text_width) // 2
+
+        self.draw_text(
+            text,
+            x,
+            y,
+            scale,
+            color
+        )
+
+    def draw_menu(
+        self,
+        options: list[str],
+        selected: int
+    ) -> None:
+        """Draw the main menu."""
+
+        self.clear()
+
+        self.draw_centered_text(
+            "MAZE GAME",
+            120,
+            6,
+            (255, 180, 50)
+        )
+
+        for index, option in enumerate(options):
+
+            if index == selected:
+                color = (255, 180, 50)
+                text = "> " + option
+            else:
+                color = (255, 255, 255)
+                text = option
+
+            self.draw_centered_text(
+                text,
+                280 + index * 60,
+                3,
+                color
+            )
+
     def draw_hud(
         self,
         score: int,

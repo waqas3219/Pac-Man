@@ -38,6 +38,17 @@ class Engine:
         self.game_over = False
         self.victory = False
 
+        self.state = "menu"
+
+        self.menu_options = [
+            "START GAME",
+            "HIGHSCORES",
+            "INSTRUCTIONS",
+            "EXIT"
+        ]
+
+        self.selected_option = 0
+
         self.renderer = Renderer(900, 700)
 
         self.load_level(1)
@@ -79,6 +90,9 @@ class Engine:
 
         self.create_ghosts()
 
+        self.find_path = FindPath(self.maze)
+        self.update_distances()
+
         self.renderer.build_maze_surface(self.maze)
 
     def create_ghosts(self) -> None:
@@ -113,6 +127,19 @@ class Engine:
 
             ghost = Ghost(self.maze, position, color)
             self.ghosts.append(ghost)
+
+    def update_distances(self) -> None:
+        """Calculate and share BFS distances with all ghosts."""
+
+        position = (
+            self.player.previous_x,
+            self.player.previous_y
+        )
+
+        distances = self.find_path.get_distances(position)
+
+        for ghost in self.ghosts:
+            ghost.distances = distances
 
     def activate_power(self) -> None:
         """Activate frightened mode for all active ghosts."""
@@ -173,6 +200,7 @@ class Engine:
             ghost.reset()
 
         self.remaining_time = self.level_duration
+        self.update_distances()
 
     def handle_events(self) -> None:
         """Handle keyboard input and window events."""
@@ -208,6 +236,10 @@ class Engine:
 
         # Update player movement
         reached = self.player.update(delta_time)
+
+        # Recalculate distances when the player reaches a cell
+        if reached:
+            self.update_distances()
 
         # Update ghost movement
         for ghost in self.ghosts:
