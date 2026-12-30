@@ -129,3 +129,16 @@ def test_ghost_update() -> None:
     assert ghost.direction is not None
     assert ghost.move_timer > 0
     assert (ghost.x, ghost.y) in maze.get_neighbors(0, 0)
+    
+def test_ghost_frighten() -> None:
+    """Test activating frightened mode."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    ghost.frighten()
+
+    assert ghost.state == "frightened"
+    assert ghost.frightened_timer == ghost.frightened_duration

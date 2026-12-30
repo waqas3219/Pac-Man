@@ -20,7 +20,7 @@ class Ghost:
         spawn: tuple[int, int],
         color: tuple[int, int, int]
     ) -> None:
-        """Initialize an enemy inside the maze."""
+        """Initialize a ghost inside the maze."""
 
         self.maze = maze
         self.color = color
@@ -38,8 +38,18 @@ class Ghost:
         self.move_interval = 0.3
         self.move_timer = 0.0
 
+        self.state = "normal"
+
+        self.frightened_duration = 8.0
+        self.frightened_timer = 0.0
+
+        self.respawn_duration = 5.0
+        self.respawn_timer = 0.0
+
+        self.frightened_color = (100, 150, 255)
+
     def reset(self) -> None:
-        """Reset the enemy to its original spawn position."""
+        """Reset the ghost to its original spawn position."""
 
         self.x = self.spawn_x
         self.y = self.spawn_y
@@ -48,8 +58,33 @@ class Ghost:
         self.previous_y = self.y
 
         self.direction = None
-
         self.move_timer = 0.0
+
+        self.state = "normal"
+        self.frightened_timer = 0.0
+        self.respawn_timer = 0.0
+
+    def frighten(self) -> None:
+        """Make the ghost temporarily edible."""
+
+        if self.state == "eaten":
+            return
+
+        self.state = "frightened"
+        self.frightened_timer = self.frightened_duration
+
+    def eat(self) -> None:
+        """Temporarily remove an eaten ghost."""
+
+        if self.state != "frightened":
+            return
+
+        self.state = "eaten"
+        self.respawn_timer = self.respawn_duration
+        self.frightened_timer = 0.0
+
+        self.direction = None
+        self.move_timer = 0.0        
 
     def get_possible_moves(self) -> list[int]:
         """Return all possible movement directions."""
@@ -100,8 +135,29 @@ class Ghost:
         return True
 
     def update(self, delta_time: float) -> None:
-        """Update automatic ghost movement."""
+        """Update ghost state, timers and movement."""
 
+        # Handle eaten ghosts
+        if self.state == "eaten":
+            self.respawn_timer = max(
+                0.0, self.respawn_timer - delta_time
+            )
+
+            if self.respawn_timer <= 0:
+                self.reset()
+
+            return
+
+        # Handle frightened ghosts
+        if self.state == "frightened":
+            self.frightened_timer = max(
+                0.0, self.frightened_timer - delta_time
+            )
+
+            if self.frightened_timer <= 0:
+                self.state = "normal"
+
+        # Handle automatic movement
         if self.direction is None:
             if not self.move():
                 return
