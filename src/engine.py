@@ -429,14 +429,7 @@ class Engine:
             )
 
         elif self.state == "instructions":
-            self.renderer.clear()
-
-            self.renderer.draw_centered_text(
-                "INSTRUCTIONS",
-                120,
-                5,
-                self.renderer.text_color
-            )
+            self.renderer.draw_instructions()
 
             self.renderer.draw_centered_text(
                 "ESC TO RETURN",

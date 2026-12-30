@@ -416,6 +416,72 @@ class Renderer:
                 color
             )
 
+    def draw_instructions(self) -> None:
+        """Display game controls and instructions."""
+
+        self.clear()
+
+        title_color = (255, 180, 50)
+        heading_color = (100, 200, 255)
+
+        self.draw_centered_text(
+            "INSTRUCTIONS",
+            50,
+            5,
+            title_color
+        )
+
+        self.draw_centered_text(
+            "CONTROLS",
+            140,
+            3,
+            heading_color
+        )
+
+        controls = [
+            "ARROW KEYS TO MOVE",
+            "ESC TO PAUSE",
+            "ENTER TO SELECT"
+        ]
+
+        for index, text in enumerate(controls):
+            self.draw_centered_text(
+                text,
+                185 + index * 35,
+                3,
+                self.text_color
+            )
+
+        self.draw_centered_text(
+            "RULES",
+            310,
+            3,
+            heading_color
+        )
+
+        rules = [
+            "COLLECT ALL REGULAR PELLETS",
+            "AVOID NORMAL GHOSTS",
+            "EAT POWER PELLETS",
+            "EAT FRIGHTENED GHOSTS",
+            "FINISH BEFORE TIME RUNS OUT"
+        ]
+
+        for index, text in enumerate(rules):
+            self.draw_centered_text(
+                text,
+                355 + index * 35,
+                3,
+                self.text_color
+            )
+
+        self.draw_centered_text(
+            "ESC TO RETURN",
+            610,
+            3,
+            title_color
+        )
+
     def draw_hud(
         self,
         score: int,
