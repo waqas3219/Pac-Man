@@ -1,4 +1,4 @@
-"""Save the ten best scores in JSON file."""
+"""Save ten best scores in a JSON file."""
 
 import json
 from pathlib import Path
@@ -46,3 +46,42 @@ class HighScores:
             self.entries = entries[:10]
         except FileNotFoundError:
             self.entries = []
+        except (ValueError, KeyError, OSError, RecursionError) as error:
+            self.error = "CANNOT READ SCORES"
+            print(f"{self.path}: {error}")
+
+    def save(self, name: str, score: int) -> bool:
+        """Replace the file only after writing the new list successfully."""
+        if self.error:
+            self.load()
+            if self.error:
+                return False
+        if not self.valid(name, score):
+            self.error = "INVALID NAME OR SCORE"
+            return False
+
+        entries = self.entries + [(name.strip().upper(), score)]
+        entries.sort(key=lambda item: item[1], reverse=True)
+        rows = [{"name": n, "score": s} for n, s in entries[:10]]
+
+        temp = None
+        try:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=self.path.parent,
+                delete=False
+            ) as file:
+                temp = Path(file.name)
+                json.dump(rows, file, indent=2)
+            temp.replace(self.path)
+        except (OSError, ValueError) as error:
+            self.error = "CANNOT SAVE SCORE"
+            print(f"{self.path}: {error}")
+            if temp is not None:
+                try:
+                    temp.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            return False
+
+        self.entries = entries[:10]
+        return True
