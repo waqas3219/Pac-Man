@@ -209,17 +209,69 @@ class Engine:
 
             if event.type == pygame.QUIT:
                 self.running = False
+                return
 
             elif event.type == pygame.KEYDOWN:
 
-                if event.key == pygame.K_ESCAPE:
-                    self.running = False
+                if self.state == "menu":
+                    self.handle_menu(event.key)
 
-                elif event.key in KEY_MAP:
-                    self.player.request_direction(KEY_MAP[event.key])
+                elif self.state == "playing":
+
+                    if event.key == pygame.K_ESCAPE:
+                        self.state = "menu"
+
+                    elif event.key in KEY_MAP:
+                        self.player.request_direction(
+                            KEY_MAP[event.key]
+                        )
+
+                elif self.state in ("highscores", "instructions"):
+
+                    if event.key == pygame.K_ESCAPE:
+                        self.state = "menu"
+    
+    def handle_menu(self, key: int) -> None:
+        """Handle keyboard navigation in the main menu."""
+
+        if key == pygame.K_UP:
+            self.selected_option = (
+                self.selected_option - 1
+            ) % len(self.menu_options)
+
+        elif key == pygame.K_DOWN:
+            self.selected_option = (
+                self.selected_option + 1
+            ) % len(self.menu_options)
+
+        elif key == pygame.K_RETURN:
+            self.select_option()
+
+        elif key == pygame.K_ESCAPE:
+            self.running = False
+
+    def select_option(self) -> None:
+        """Execute the selected main menu option."""
+
+        option = self.menu_options[self.selected_option]
+
+        if option == "START GAME":
+            self.state = "playing"
+
+        elif option == "HIGHSCORES":
+            self.state = "highscores"
+
+        elif option == "INSTRUCTIONS":
+            self.state = "instructions"
+
+        elif option == "EXIT":
+            self.running = False
 
     def update(self, delta_time: float) -> None:
         """Update movement, scoring, collisions and levels."""
+
+        if self.state != "playing":
+            return
 
         if self.game_over or self.victory:
             return
@@ -277,19 +329,60 @@ class Engine:
                 self.running = False
     
     def render(self) -> None:
-        """Draw all game elements on the screen."""
+        """Render the current game state."""
 
-        self.renderer.display_maze()
-        self.renderer.draw_pellets(self.pellets)
-        self.renderer.draw_ghosts(self.ghosts)
-        self.renderer.draw_player(self.player)
+        if self.state == "menu":
+            self.renderer.draw_menu(
+                self.menu_options,
+                self.selected_option
+            )
 
-        self.renderer.draw_hud(
-            self.score,
-            self.lives,
-            self.current_level,
-            math.ceil(self.remaining_time)
-        )
+        elif self.state == "playing":
+            self.renderer.display_maze()
+            self.renderer.draw_pellets(self.pellets)
+            self.renderer.draw_ghosts(self.ghosts)
+            self.renderer.draw_player(self.player)
+
+            self.renderer.draw_hud(
+                self.score,
+                self.lives,
+                self.current_level,
+                math.ceil(self.remaining_time)
+            )
+
+        elif self.state == "highscores":
+            self.renderer.clear()
+
+            self.renderer.draw_centered_text(
+                "HIGHSCORES",
+                120,
+                5,
+                self.renderer.text_color
+            )
+
+            self.renderer.draw_centered_text(
+                "ESC TO RETURN",
+                500,
+                3,
+                self.renderer.text_color
+            )
+
+        elif self.state == "instructions":
+            self.renderer.clear()
+
+            self.renderer.draw_centered_text(
+                "INSTRUCTIONS",
+                120,
+                5,
+                self.renderer.text_color
+            )
+
+            self.renderer.draw_centered_text(
+                "ESC TO RETURN",
+                500,
+                3,
+                self.renderer.text_color
+            )
 
         self.renderer.update()
     
