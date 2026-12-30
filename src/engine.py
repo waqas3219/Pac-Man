@@ -1,3 +1,4 @@
+import secrets
 import math
 import time
 
@@ -88,10 +89,15 @@ class Engine:
 
         level = levels[level_number - 1]
 
+        if level_number == 1:
+            seed = self.config.data["seed"]
+        else:
+            seed = secrets.randbelow(2**31 - 1) + 1
+            
         maze = Maze(
             level["width"],
             level["height"],
-            self.config.data["seed"]
+            seed
         )
 
         if not maze.generate():

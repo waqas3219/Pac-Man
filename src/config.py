@@ -17,7 +17,15 @@ class Config:
         "level_max_time": 90,
         "levels": [
             {"width": 15, "height": 15},
-            {"width": 20, "height": 20},
+            {"width": 15, "height": 15},
+            {"width": 16, "height": 16},
+            {"width": 16, "height": 16},
+            {"width": 17, "height": 17},
+            {"width": 17, "height": 17},
+            {"width": 18, "height": 18},
+            {"width": 18, "height": 18},
+            {"width": 19, "height": 19},
+            {"width": 20, "height": 20}
         ]
     }
 
@@ -81,6 +89,12 @@ class Config:
         if not validated_levels:
             print("Warning: No valid levels found, using defaults.")
             return [level.copy() for level in self.DEFAULTS["levels"]]
+        
+        if len(validated_levels) < 10:
+            print("Warning: Filling missing levels up to level 10.")
+
+            for default in self.DEFAULTS["levels"][len(validated_levels):]:
+                validated_levels.append(default.copy())
 
         return validated_levels
 
