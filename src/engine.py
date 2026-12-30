@@ -9,6 +9,7 @@ from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 from src.player import Player
 from src.pellets import Pellets
 from src.renderer import Renderer
+from src.find_path import FindPath
 
 KEY_MAP: dict[int, int] = {
     pygame.K_UP: NORTH,
@@ -188,7 +189,7 @@ class Engine:
 
                 elif event.key in KEY_MAP:
                     self.player.request_direction(KEY_MAP[event.key])
-                    
+
     def update(self, delta_time: float) -> None:
         """Update movement, scoring, collisions and levels."""
 

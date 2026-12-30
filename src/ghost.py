@@ -34,6 +34,7 @@ class Ghost:
         self.previous_y = self.y
 
         self.direction: int | None = None
+        self.distances: dict[tuple[int, int], int] = {}
 
         self.move_interval = 0.3
         self.move_timer = 0.0
@@ -97,9 +98,88 @@ class Ghost:
 
         return available
 
-    def choose_direction(self) -> int | None:
-        """Choose a random direction while avoiding reversal."""
+    def chase_player(
+        self,
+        distances: dict[tuple[int, int], int]
+    ) -> int | None:
+        """Choose the shortest available route to the player."""
 
+        available = self.get_possible_moves()
+
+        if not available:
+            return None
+
+        best_direction: int | None = None
+        best_distance = float("inf")
+
+        for direction in available:
+            dx, dy = DIRECTIONS[direction]
+
+            new_x = self.x + dx
+            new_y = self.y + dy
+
+            position = (new_x, new_y)
+
+            if position not in distances:
+                continue
+
+            distance = distances[position]
+
+            if distance < best_distance:
+                best_distance = distance
+                best_direction = direction
+
+        return best_direction
+
+    def flee_player(
+        self,
+        distances: dict[tuple[int, int], int]
+    ) -> int | None:
+        """Choose a direction away from the player."""
+
+        available = self.get_possible_moves()
+
+        if not available:
+            return None
+
+        best_direction: int | None = None
+        best_distance = float("-inf")
+
+        for direction in available:
+            dx, dy = DIRECTIONS[direction]
+
+            new_x = self.x + dx
+            new_y = self.y + dy
+
+            position = (new_x, new_y)
+
+            if position not in distances:
+                continue
+
+            distance = distances[position]
+
+            if distance > best_distance:
+                best_distance = distance
+                best_direction = direction
+
+        return best_direction
+
+    def choose_direction(self) -> int | None:
+        """Choose movement according to the ghost's state."""
+
+        if self.state == "eaten":
+            return None
+
+        if self.distances:
+            if self.state == "frightened":
+                direction = self.flee_player(self.distances)
+            else:
+                direction = self.chase_player(self.distances)
+
+            if direction is not None:
+                return direction
+
+        # Fall back to random movement
         available = self.get_possible_moves()
 
         if not available:
