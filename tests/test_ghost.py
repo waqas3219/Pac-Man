@@ -129,7 +129,7 @@ def test_ghost_update() -> None:
     assert ghost.direction is not None
     assert ghost.move_timer > 0
     assert (ghost.x, ghost.y) in maze.get_neighbors(0, 0)
-    
+
 def test_ghost_frighten() -> None:
     """Test activating frightened mode."""
 
@@ -142,3 +142,52 @@ def test_ghost_frighten() -> None:
 
     assert ghost.state == "frightened"
     assert ghost.frightened_timer == ghost.frightened_duration
+
+def test_frightened_expiration() -> None:
+    """Test returning to normal after frightened mode."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    ghost.frighten()
+    ghost.update(ghost.frightened_duration)
+
+    assert ghost.state == "normal"
+    assert ghost.frightened_timer == 0.0
+
+def test_eat_ghost() -> None:
+    """Test eating a frightened ghost."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    ghost.frighten()
+    ghost.eat()
+
+    assert ghost.state == "eaten"
+    assert ghost.respawn_timer == ghost.respawn_duration
+    assert ghost.frightened_timer == 0.0
+
+def test_ghost_respawn() -> None:
+    """Test respawning after being eaten."""
+
+    maze = Maze(15, 15, 42)
+    assert maze.generate()
+
+    ghost = Ghost(maze, (0, 0), (150, 100, 255))
+
+    ghost.x = 5
+    ghost.y = 6
+
+    ghost.frighten()
+    ghost.eat()
+    ghost.update(ghost.respawn_duration)
+
+    assert ghost.state == "normal"
+    assert ghost.x == ghost.spawn_x
+    assert ghost.y == ghost.spawn_y
+    assert ghost.respawn_timer == 0.0
