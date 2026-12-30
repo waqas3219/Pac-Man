@@ -475,8 +475,16 @@ class Renderer:
             )
 
         self.draw_centered_text(
+            "F1 INVINCIBLE   F2 SKIP LEVEL   F3 FREEZE GHOSTS",
+            545, 2, heading_color
+        )
+        self.draw_centered_text(
+            "F4 EXTRA LIFE   F5 DOUBLE SPEED",
+            573, 2, heading_color
+        )
+        self.draw_centered_text(
             "ESC TO RETURN",
-            610,
+            630,
             3,
             title_color
         )

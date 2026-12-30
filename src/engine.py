@@ -1,5 +1,5 @@
-import secrets
 import math
+import secrets
 import time
 
 import pygame
@@ -29,6 +29,7 @@ class Engine:
 
         self.config = config
 
+        self.reset_cheats()
         self.score = 0
         self.lives = config.data["lives"]
 
@@ -65,9 +66,37 @@ class Engine:
         self.highscores = HighScores(config.data["highscore_filename"])
         self.save_error = ""
 
+    def reset_cheats(self) -> None:
+        """Start each new game with normal rules."""
+        self.invincible = False
+        self.frozen = False
+        self.fast = False
+
+    def handle_cheat(self, key: int) -> None:
+        """Handle evaluation shortcuts during gameplay."""
+        if key == pygame.K_F1:
+            self.invincible = not self.invincible
+        elif key == pygame.K_F2:
+            self.advance_level()
+        elif key == pygame.K_F3:
+            self.frozen = not self.frozen
+        elif key == pygame.K_F4:
+            self.lives += 1
+        elif key == pygame.K_F5:
+            self.fast = not self.fast
+
+    def advance_level(self) -> None:
+        """Use the same progression for a cleared or skipped level."""
+        if self.current_level < len(self.config.data["levels"]):
+            self.load_level(self.current_level + 1)
+        else:
+            self.victory = True
+            self.state = "victory"
+
     def start_game(self) -> None:
         """Start a new game with the initial configuration."""
 
+        self.reset_cheats()
         self.score = 0
         self.lives = self.config.data["lives"]
 
@@ -93,12 +122,8 @@ class Engine:
             seed = self.config.data["seed"]
         else:
             seed = secrets.randbelow(2**31 - 1) + 1
-            
-        maze = Maze(
-            level["width"],
-            level["height"],
-            seed
-        )
+
+        maze = Maze(level["width"], level["height"], seed)
 
         if not maze.generate():
             raise ValueError("Maze generation failed.")
@@ -209,7 +234,7 @@ class Engine:
                     "points_per_ghost"
                 ]
 
-            else:
+            elif not self.invincible:
                 self.lose_life()
                 return True
 
@@ -257,6 +282,9 @@ class Engine:
                         self.player.request_direction(
                             KEY_MAP[event.key]
                         )
+
+                    else:
+                        self.handle_cheat(event.key)
 
                 elif self.state == "paused":
                     self.handle_pause(event.key)
@@ -375,19 +403,24 @@ class Engine:
 
         # Handle timeout
         if self.remaining_time <= 0:
-            self.lose_life()
+            if self.invincible:
+                self.remaining_time = self.level_duration
+            else:
+                self.lose_life()
             return
 
         # Update player movement
-        reached = self.player.update(delta_time)
+        speed = 2 if self.fast else 1
+        reached = self.player.update(delta_time * speed)
 
         # Recalculate distances when the player reaches a cell
         if reached:
             self.update_distances()
 
         # Update ghost movement
-        for ghost in self.ghosts:
-            ghost.update(delta_time)
+        if not self.frozen:
+            for ghost in self.ghosts:
+                ghost.update(delta_time)
 
         # Collect pellets
         for x, y in reached:
@@ -411,14 +444,7 @@ class Engine:
 
         # Check level completion
         if self.pellets.is_complete():
-            total_levels = len(self.config.data["levels"])
-
-            if self.current_level < total_levels:
-                self.load_level(self.current_level + 1)
-
-            else:
-                self.victory = True
-                self.state = "victory"
+            self.advance_level()
 
     def render(self) -> None:
         """Render the current game state."""
@@ -447,6 +473,18 @@ class Engine:
                 self.current_level,
                 math.ceil(self.remaining_time)
             )
+
+            active = []
+            if self.invincible:
+                active.append("F1 INVINCIBLE")
+            if self.frozen:
+                active.append("F3 FROZEN")
+            if self.fast:
+                active.append("F5 SPEED X2")
+            if active:
+                self.renderer.draw_centered_text(
+                    "   ".join(active), 46, 2, (255, 180, 50)
+                )
 
         elif self.state == "highscores":
             self.renderer.clear()
