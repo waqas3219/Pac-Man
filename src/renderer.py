@@ -248,7 +248,6 @@ class Renderer:
         for ghost in ghosts:
             self.draw_ghost(ghost)
 
-
     def draw_pellets(self, pellets: Pellets) -> None:
         """Draw regular and power pellets."""
 
@@ -268,7 +267,7 @@ class Renderer:
         for x, y in pellets.power:
             center_x, center_y = self.cell_center(x, y)
 
-            self.draw_circle(                
+            self.draw_circle(
                 center_x,
                 center_y,
                 power_radius,
@@ -525,3 +524,20 @@ class Renderer:
             scale,
             self.text_color
         )
+
+    def draw_end_screen(
+        self, score: int, victory: bool, player_name: str
+    ) -> None:
+        """Show the final score and invite the player to enter a name."""
+        self.clear()
+        draw = self.draw_centered_text
+        title = "VICTORY" if victory else "GAME OVER"
+        color = (80, 255, 150) if victory else (255, 90, 90)
+        draw(title, 100, 6, color)
+        if victory:
+            draw("CONGRATULATIONS", 180, 3, self.text_color)
+        draw(f"FINAL SCORE: {score}", 260, 4, (255, 180, 50))
+        draw("ENTER YOUR NAME", 350, 3, self.text_color)
+        draw(player_name, 410, 4, (100, 200, 255))
+        draw("PRESS ENTER TO SAVE", 530, 3, self.text_color)
+        draw("ESC TO RETURN", 600, 3, (255, 180, 50))

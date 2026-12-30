@@ -3,6 +3,7 @@ import time
 
 import pygame
 from src.ghost import Ghost
+from src.highscores import HighScores
 
 from src.config import Config
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST
@@ -58,7 +59,10 @@ class Engine:
 
         self.renderer = Renderer(900, 700)
 
-        self.load_level(1)
+        self.player_name = ""
+        self.max_name_length = 10
+        self.highscores = HighScores(config.data["highscore_filename"])
+        self.save_error = ""
 
     def start_game(self) -> None:
         """Start a new game with the initial configuration."""
@@ -68,7 +72,8 @@ class Engine:
 
         self.game_over = False
         self.victory = False
-
+        self.player_name = ""
+        self.save_error = ""
         self.load_level(1)
 
         self.state = "playing"
@@ -211,7 +216,7 @@ class Engine:
 
         if self.lives <= 0:
             self.game_over = True
-            self.running = False
+            self.state = "game_over"
             return
 
         self.player.reset()
@@ -254,6 +259,32 @@ class Engine:
 
                     if event.key == pygame.K_ESCAPE:
                         self.state = "menu"
+
+                elif self.state in ("game_over", "victory"):
+                    self.handle_end_screen(event)
+
+    def handle_end_screen(self, event: pygame.event.Event) -> None:
+        """Edit the name and save the score."""
+        self.save_error = ""
+        if event.key == pygame.K_ESCAPE:
+            self.state = "menu"
+            self.selected_option = 0
+        elif event.key == pygame.K_BACKSPACE:
+            self.player_name = self.player_name[:-1]
+        elif event.key == pygame.K_RETURN:
+            if not self.player_name.strip():
+                self.save_error = "ENTER A NAME"
+            elif self.highscores.save(self.player_name, self.score):
+                self.state = "menu"
+                self.selected_option = 0
+            else:
+                self.save_error = self.highscores.error
+        elif len(self.player_name) < self.max_name_length:
+            character = event.unicode
+            if character.isascii() and (
+                character.isalnum() or character == " "
+            ):
+                self.player_name += character.upper()
 
     def handle_menu(self, key: int) -> None:
         """Handle keyboard navigation in the main menu."""
@@ -381,8 +412,8 @@ class Engine:
 
             else:
                 self.victory = True
-                self.running = False
-    
+                self.state = "victory"
+
     def render(self) -> None:
         """Render the current game state."""
 
@@ -397,7 +428,7 @@ class Engine:
                 self.pause_options,
                 self.selected_pause
             )
-        
+
         elif self.state == "playing":
             self.renderer.display_maze()
             self.renderer.draw_pellets(self.pellets)
@@ -413,33 +444,34 @@ class Engine:
 
         elif self.state == "highscores":
             self.renderer.clear()
-
-            self.renderer.draw_centered_text(
-                "HIGHSCORES",
-                120,
-                5,
-                self.renderer.text_color
-            )
-
-            self.renderer.draw_centered_text(
-                "ESC TO RETURN",
-                500,
-                3,
-                self.renderer.text_color
-            )
+            draw = self.renderer.draw_centered_text
+            white = self.renderer.text_color
+            draw("HIGHSCORES", 55, 5, (255, 180, 50))
+            if self.highscores.error:
+                draw(self.highscores.error, 280, 3, white)
+            elif not self.highscores.entries:
+                draw("NO SCORES YET", 280, 3, white)
+            for rank, (name, score) in enumerate(self.highscores.entries, 1):
+                line = f"{rank:2}  {name:10}  {score:8}"
+                scale = min(3, max(1, 860 // (6 * len(line))))
+                draw(line, 115 + rank * 42, scale, white)
+            draw("ESC TO RETURN", 615, 3, (255, 180, 50))
 
         elif self.state == "instructions":
             self.renderer.draw_instructions()
 
-            self.renderer.draw_centered_text(
-                "ESC TO RETURN",
-                500,
-                3,
-                self.renderer.text_color
+        elif self.state in ("game_over", "victory"):
+            self.renderer.draw_end_screen(
+                self.score, self.victory, self.player_name
             )
 
+            if self.save_error:
+                self.renderer.draw_centered_text(
+                    self.save_error, 465, 2, (255, 100, 100)
+                )
+
         self.renderer.update()
-    
+
     def run(self) -> None:
         """Run the main game loop."""
 
