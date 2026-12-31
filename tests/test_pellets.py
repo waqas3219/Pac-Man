@@ -77,8 +77,8 @@ def test_collect_twice() -> None:
     pellets = create_pellets()
 
     position = next(iter(pellets.regular))
-    
-    assert pellets.collect(*position) == "regular"    
+
+    assert pellets.collect(*position) == "regular"
     assert pellets.collect(*position) is None
 
 

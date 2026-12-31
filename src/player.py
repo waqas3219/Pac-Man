@@ -73,7 +73,7 @@ class Player:
         if self.direction is None:
             self.move_timer = 0.0
             self.move()
-            
+
     def move(self) -> bool:
         """Move the player one cell if possible."""
         self.previous_x = self.x
@@ -98,7 +98,7 @@ class Player:
         dx, dy = DIRECTIONS[self.direction]
 
         self.x += dx
-        self.y += dy        
+        self.y += dy
 
         return True
 
@@ -125,7 +125,7 @@ class Player:
                 break
 
         return reached
-    
+
     def get_render_position(self) -> tuple[float, float]:
         """Calculate the interpolated player position."""
 
@@ -149,5 +149,3 @@ class Player:
         self.next_direction = None
 
         self.move_timer = 0.0
-
-

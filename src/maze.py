@@ -1,6 +1,6 @@
-from mazegenerator import MazeGenerator  # type: ignore[import-untyped]
+from mazegenerator import MazeGenerator
 
-NORTH = 1 
+NORTH = 1
 EAST = 2
 SOUTH = 4
 WEST = 8
@@ -40,7 +40,7 @@ class Maze:
             return True
 
         if direction not in (NORTH, EAST, SOUTH, WEST):
-            raise ValueError("Invalid direction. Must be NORTH, EAST, SOUTH, or WEST.")
+            raise ValueError("Expected NORTH, EAST, SOUTH or WEST.")
 
         cell = self.grid[y][x]
         return bool(cell & direction)
@@ -48,7 +48,7 @@ class Maze:
     def is_valid_cell(self, x: int, y: int) -> bool:
         """Check if the given coordinates are within the maze bounds."""
         return (
-            0 <= y < len(self.grid) 
+            0 <= y < len(self.grid)
             and 0 <= x < len(self.grid[y])
         )
 
@@ -69,8 +69,7 @@ class Maze:
         new_x = x + dx
         new_y = y + dy
 
-        return self.is_valid_cell(new_x, new_y)            
-       
+        return self.is_valid_cell(new_x, new_y)
 
     def generate(self) -> bool:
         """Generate the maze using the external package."""

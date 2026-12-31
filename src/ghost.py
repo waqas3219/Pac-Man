@@ -85,7 +85,7 @@ class Ghost:
         self.frightened_timer = 0.0
 
         self.direction = None
-        self.move_timer = 0.0        
+        self.move_timer = 0.0
 
     def get_possible_moves(self) -> list[int]:
         """Return all possible movement directions."""

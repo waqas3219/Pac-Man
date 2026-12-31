@@ -1,7 +1,7 @@
 import pytest
-from src.maze import Maze
 from src.player import Player
-from src.maze import Maze, NORTH, EAST, SOUTH, WEST
+from src.maze import Maze, NORTH, EAST
+
 
 def test_no_valid_spawn() -> None:
     """Test a maze without accessible cells."""
@@ -25,6 +25,7 @@ def test_player_initialization() -> None:
     assert player.next_direction is None
     assert player.is_valid_spawn(player.x, player.y)
 
+
 def test_invalid_spawn() -> None:
     """Test invalid spawn coordinates."""
     maze = Maze(15, 15, 42)
@@ -36,6 +37,7 @@ def test_invalid_spawn() -> None:
     assert not player.is_valid_spawn(0, -1)
     assert not player.is_valid_spawn(15, 0)
     assert not player.is_valid_spawn(0, 15)
+
 
 def test_blocked_center() -> None:
     """Test fallback when the maze center is blocked."""
@@ -49,6 +51,7 @@ def test_blocked_center() -> None:
     assert (player.x, player.y) != (7, 7)
     assert player.is_valid_spawn(player.x, player.y)
 
+
 def test_request_direction() -> None:
     """Test requesting a movement direction."""
     maze = Maze(15, 15, 42)
@@ -58,6 +61,7 @@ def test_request_direction() -> None:
     player.request_direction(EAST)
 
     assert player.next_direction == EAST
+
 
 def test_move_without_direction() -> None:
     """Test movement without a requested direction."""
@@ -69,6 +73,7 @@ def test_move_without_direction() -> None:
 
     assert not player.move()
     assert (player.x, player.y) == position
+
 
 def test_successful_movement() -> None:
     """Test movement through an open corridor."""
@@ -87,6 +92,7 @@ def test_successful_movement() -> None:
     assert player.direction == EAST
     assert player.next_direction is None
 
+
 def test_blocked_movement() -> None:
     """Test that the player cannot cross walls."""
     maze = Maze(15, 15, 42)
@@ -103,6 +109,7 @@ def test_blocked_movement() -> None:
     assert player.x == 0
     assert player.y == 0
 
+
 def test_invalid_direction() -> None:
     """Test rejection of invalid directions."""
     maze = Maze(15, 15, 42)
@@ -113,6 +120,7 @@ def test_invalid_direction() -> None:
 
     assert player.next_direction is None
     assert not player.move()
+
 
 def test_player_update() -> None:
     """Test time-based movement and interpolation."""
@@ -146,6 +154,7 @@ def test_player_update() -> None:
 
     assert player.x == 2
     assert player.get_render_position() == pytest.approx((1.0, 0.0))
+
 
 def test_player_reset() -> None:
     """Test player reset after losing a life."""

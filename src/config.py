@@ -9,7 +9,6 @@ class Config:
     DEFAULTS: dict[str, Any] = {
         "highscore_filename": "highscore.json",
         "lives": 3,
-        "pacgum": 42,
         "points_per_pacgum": 10,
         "points_per_super_pacgum": 50,
         "points_per_ghost": 200,
@@ -25,13 +24,12 @@ class Config:
             {"width": 18, "height": 18},
             {"width": 18, "height": 18},
             {"width": 19, "height": 19},
-            {"width": 20, "height": 20}
+            {"width": 20, "height": 20},
         ]
     }
 
     INTEGER_MINIMUMS: dict[str, int] = {
         "lives": 1,
-        "pacgum": 1,
         "points_per_pacgum": 0,
         "points_per_super_pacgum": 0,
         "points_per_ghost": 0,
@@ -46,7 +44,11 @@ class Config:
         default: str
     ) -> str:
         """Validate nonempty string configuration values."""
-        if not isinstance(value, str) or not value.strip():
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or "\x00" in value
+        ):
             print(f"Warning: Invalid value for '{key}', using {default}")
             return default
         return value.strip()
@@ -67,18 +69,15 @@ class Config:
             if not isinstance(level, dict):
                 print(f"Warning: Invalid level {number}, skipping.")
                 continue
+            # Keep at least ten pixels per cell on the 900 x 700 display.
             width = self.validate_integer(
                 f"Level {number} width",
-                level.get("width"),
-                15,
-                15
+                level.get("width"), 15, 15, 86
             )
 
             height = self.validate_integer(
                 f"Level {number} height",
-                level.get("height"),
-                15,
-                15
+                level.get("height"), 15, 15, 61
             )
 
             validated_levels.append({
@@ -89,10 +88,9 @@ class Config:
         if not validated_levels:
             print("Warning: No valid levels found, using defaults.")
             return [level.copy() for level in self.DEFAULTS["levels"]]
-        
+
         if len(validated_levels) < 10:
             print("Warning: Filling missing levels up to level 10.")
-
             for default in self.DEFAULTS["levels"][len(validated_levels):]:
                 validated_levels.append(default.copy())
 
@@ -120,7 +118,6 @@ class Config:
                 )
 
             elif key == "highscore_filename":
-                # Call your validate_string() method here
                 result[key] = self.validate_string(
                     key, data[key], default_value
                 )
@@ -136,7 +133,7 @@ class Config:
     def load_config(self) -> dict[str, Any]:
         """Read and validate the JSON configuration file."""
         try:
-            with open(self.filename, "r", encoding="utf-8") as file:
+            with open(self.filename, "r", encoding="utf-8-sig") as file:
                 content = ""
 
                 for line in file:
@@ -164,6 +161,9 @@ class Config:
         except UnicodeDecodeError:
             print("Error: Configuration file must use UTF-8 encoding.")
 
+        except (ValueError, RecursionError):
+            print("Error: Configuration contains invalid or nested data.")
+
         except OSError as error:
             print(f"Error: Cannot read configuration file: {error}")
 
@@ -174,13 +174,15 @@ class Config:
         key: str,
         value: Any,
         default: int,
-        minimum: int
+        minimum: int,
+        maximum: int = 2**31 - 1
     ) -> int:
         """Validate that the value is an integer."""
         if (
             isinstance(value, bool)
             or not isinstance(value, int)
             or value < minimum
+            or value > maximum
         ):
             print(f"Warning: Invalid value for '{key}', using {default}")
             return default

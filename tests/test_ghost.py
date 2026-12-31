@@ -2,6 +2,7 @@ from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 from src.ghost import Ghost
 from src.find_path import FindPath
 
+
 def test_ghost_initialization() -> None:
     """Test ghost initialization."""
 
@@ -67,6 +68,7 @@ def test_choose_direction() -> None:
 
     assert direction in ghost.get_possible_moves()
 
+
 def test_avoid_reverse() -> None:
     """Test that the ghost avoids reversing when possible."""
 
@@ -78,6 +80,7 @@ def test_avoid_reverse() -> None:
     ghost.direction = WEST
 
     assert ghost.choose_direction() == SOUTH
+
 
 def test_ghost_move() -> None:
     """Test that the ghost moves to a reachable cell."""
@@ -94,6 +97,7 @@ def test_ghost_move() -> None:
     assert (ghost.x, ghost.y) in neighbors
     assert ghost.previous_x == 0
     assert ghost.previous_y == 0
+
 
 def test_render_position() -> None:
     """Test interpolated ghost coordinates."""
@@ -116,6 +120,7 @@ def test_render_position() -> None:
     assert render_x == 2.5
     assert render_y == 3.0
 
+
 def test_ghost_update() -> None:
     """Test automatic ghost movement."""
 
@@ -130,6 +135,7 @@ def test_ghost_update() -> None:
     assert ghost.move_timer > 0
     assert (ghost.x, ghost.y) in maze.get_neighbors(0, 0)
 
+
 def test_ghost_frighten() -> None:
     """Test activating frightened mode."""
 
@@ -142,6 +148,7 @@ def test_ghost_frighten() -> None:
 
     assert ghost.state == "frightened"
     assert ghost.frightened_timer == ghost.frightened_duration
+
 
 def test_frightened_expiration() -> None:
     """Test returning to normal after frightened mode."""
@@ -157,6 +164,7 @@ def test_frightened_expiration() -> None:
     assert ghost.state == "normal"
     assert ghost.frightened_timer == 0.0
 
+
 def test_eat_ghost() -> None:
     """Test eating a frightened ghost."""
 
@@ -171,6 +179,7 @@ def test_eat_ghost() -> None:
     assert ghost.state == "eaten"
     assert ghost.respawn_timer == ghost.respawn_duration
     assert ghost.frightened_timer == 0.0
+
 
 def test_ghost_respawn() -> None:
     """Test respawning after being eaten."""
@@ -192,6 +201,7 @@ def test_ghost_respawn() -> None:
     assert ghost.y == ghost.spawn_y
     assert ghost.respawn_timer == 0.0
 
+
 def test_chase_player() -> None:
     """Test that the ghost chooses the shortest route."""
 
@@ -209,6 +219,7 @@ def test_chase_player() -> None:
     distances = finder.get_distances((2, 1))
 
     assert ghost.chase_player(distances) == EAST
+
 
 def test_flee_player() -> None:
     """Test that the ghost moves away from the player."""
@@ -228,6 +239,7 @@ def test_flee_player() -> None:
 
     assert ghost.flee_player(distances) == WEST
 
+
 def test_normal_ghost_decision() -> None:
     """Test chasing behaviour in the normal state."""
 
@@ -245,6 +257,7 @@ def test_normal_ghost_decision() -> None:
     ghost.distances = finder.get_distances((2, 1))
 
     assert ghost.choose_direction() == EAST
+
 
 def test_frightened_ghost_decision() -> None:
     """Test fleeing behaviour in the frightened state."""
@@ -265,6 +278,7 @@ def test_frightened_ghost_decision() -> None:
     ghost.frighten()
 
     assert ghost.choose_direction() == WEST
+
 
 def test_eaten_ghost_decision() -> None:
     """Test that an eaten ghost cannot choose a direction."""

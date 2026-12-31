@@ -2,7 +2,6 @@ import time
 
 import pygame
 import math
-import time
 
 from src.maze import Maze, NORTH, EAST, SOUTH, WEST
 from src.player import Player
