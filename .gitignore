@@ -1,0 +1,22 @@
+# Python and tools
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.env
+
+# Local scores and generated builds
+/highscore.json
+/highscores.json
+/build/
+/dist/
+*.egg-info/
+/project-review.zip
+
+# Desktop metadata
+.DS_Store
+Thumbs.db
