@@ -1,4 +1,5 @@
 import sys
+import pygame
 
 from src.config import Config
 from src.engine import Engine
@@ -26,7 +27,7 @@ def main() -> None:
         engine = Engine(config)
         engine.run()
 
-    except (ValueError, KeyError, OSError) as error:
+    except (ValueError, KeyError, OSError, pygame) as error:
         print(f"Error: {error}")
 
 
