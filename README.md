@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by muazeem.*
+*This project has been created as part of the 42 curriculum by muazeem and ekypraio*
 
 # Maze Game
 
@@ -31,6 +31,20 @@ The direct launch command is `python3 pac-man.py config.json`. Supply exactly on
 | `make debug` | Start pdb. Type `c` to continue or `q` to quit |
 | `make clean` | Remove project caches while keeping saved scores |
 
+# Two-person work plan
+
+## Proposed responsibilities
+
+| Area | Lead | Evidence to collect |
+| --- | --- | --- |
+| Configuration and maze | muazeem | Test comments, missing keys, invalid dimensions, repeated first seed and fresh later seeds. |
+| Player, pellets and ghosts | muazeem | Show that walls block movement, pellets are reachable and frightened ghosts flee and respawn. |
+| Gameplay in `engine.py` | muazeem | Check collision scoring, timeouts and carried lives across ten levels. |
+| Rendering and menus | ekypraio | Check text spacing and document the MLX equivalent of each Pygame operation. |
+| Screens and scores in `engine.py` | ekypraio | Save after both outcomes and verify the ranking after restarting. |
+| Startup and packaging | ekypraio | Handle display errors, prepare a reproducible build and include launch instructions. |
+| Release review | Both | MUAZEEM tests a clean installation. ekypraio checks gameplay. Both confirm the private download and review the README. |
+
 ### Controls
 
 Use Up and Down to navigate menus and Enter to select. Use the arrow keys to move. A requested turn stays queued until the route opens. Escape pauses or resumes play. Choose Main Menu while paused to leave the run.
@@ -38,6 +52,16 @@ Use Up and Down to navigate menus and Enter to select. Use the arrow keys to mov
 ### Evaluation controls
 
 During gameplay, F1 toggles invincibility, F2 advances one level, F3 freezes ghosts and their timers, F4 adds one life, and F5 toggles double player speed. F2 on the last level opens the victory screen. Starting a new game resets the cheats. Scores earned with cheats use the same leaderboard, so use a separate score filename for evaluation.
+
+| Key | Effect during play |
+| --- | --- |
+| F1 | Toggle invincibility |
+| F2 | Advance one level |
+| F3 | Freeze or resume ghosts and their timers |
+| F4 | Gain one life |
+| F5 | Toggle double player speed |
+
+F2 on the last level opens the victory screen. Starting a new game resets the cheats. Scores earned with cheats use the same leaderboard, so use a separate score filename for evaluation.
 
 ## Configuration
 
