@@ -1,8 +1,8 @@
+.PHONY: install run debug clean lint lint-strict test
+
 PYTHON ?= python3
 CONFIG ?= config.json
 WHEEL ?= mazegenerator-2.1.0-py3-none-any.whl
-
-.PHONY: install run debug clean lint lint-strict test
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt "$(WHEEL)"

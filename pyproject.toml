@@ -1,0 +1,43 @@
+[project]
+name = "pacman"
+version = "1.0.0"
+description = "An object-oriented maze game developed in Python"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+
+authors = [
+    { name = "muazeem" },
+    { name = "ekypraio" },
+]
+
+dependencies = [
+    "pygame==2.6.1",
+    "mazegenerator==2.1.0",
+]
+
+[dependency-groups]
+dev = [
+    "flake8>=7.0.0",
+    "mypy>=1.10.0",
+    "pytest>=8.0.0",
+    "pyinstaller>=6.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["src", "src.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+disallow_untyped_defs = true
+check_untyped_defs = true
