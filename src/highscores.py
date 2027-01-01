@@ -9,6 +9,7 @@ class HighScores:
     """Load once at startup and save after each game."""
 
     def __init__(self, filename: str) -> None:
+        """Load the leaderboard from the configured score file."""
         self.path = Path(filename)
         self.entries: list[tuple[str, int]] = []
         self.error = ""

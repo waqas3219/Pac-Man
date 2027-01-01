@@ -27,7 +27,7 @@ def main() -> None:
         engine = Engine(config)
         engine.run()
 
-    except (ValueError, KeyError, OSError, pygame) as error:
+    except (ValueError, KeyError, OSError, pygame.error) as error:
         print(f"Error: {error}")
 
 
